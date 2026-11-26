@@ -31,17 +31,34 @@ export default defineConfig({
 
                 // ── Dashboard components ───────────────────────────────────
                 'resources/js/Dashboard/components/Chatbot.js',
+                'resources/js/Dashboard/components/ShadcnNotify.js',
 
                 // ── Dashboard CSS ─────────────────────────────────────────
                 'resources/css/layouts/navbar.css',
+                'resources/css/layouts/navbar-dropdown.css',
                 'resources/css/layouts/sidebar.css',
+                'resources/css/layouts/account-sidebar.css',
                 'resources/css/pages/dashboard.css',
+                'resources/css/pages/stats.css',
                 'resources/css/pages/fact-entry.css',
+                'resources/css/pages/fact-entry-table.css',
+                'resources/css/pages/historis.css',
+                'resources/css/pages/historis-sections.css',
+                'resources/css/pages/admin.css',
+                'resources/css/pages/admin-tailwind.css',
+                'resources/css/pages/login.css',
+                'resources/css/pages/profile.css',
+                'resources/css/pages/profile-modal.css',
+                'resources/css/pages/settings.css',
                 'resources/css/components/dashboard-components.css',
+                'resources/css/components/historis-components.css',
+                'resources/css/components/historis-controls.css',
                 'resources/css/components/chatbot.css',
                 'resources/css/components/app.css',
                 'resources/css/components/custom-select.css',
                 'resources/css/components/dashboard-buttons.css',
+                'resources/css/components/shadcn-tokens.css',
+                'resources/css/components/shadcn-notify.css',
             ],
             refresh: [
                 'resources/views/**/*.blade.php',
@@ -68,19 +85,9 @@ export default defineConfig({
                         return 'vendor-chartjs'
                     }
 
-                    // ── Vendor: sweetalert2 ───────────────────────────────────
-                    if (id.includes('node_modules/sweetalert2')) {
-                        return 'vendor-sweetalert'
-                    }
-
                     // ── Vendor: lainnya (echo, pusher, axios, dll) ────────────
                     if (id.includes('node_modules')) {
                         return 'vendor'
-                    }
-
-                    // ── Dashboard cache layer ─────────────────────────────────
-                    if (id.includes('Dashboard/cache/')) {
-                        return 'dashboard-cache'
                     }
 
                     // ── Dashboard services — 1 chunk ──────────────────────────

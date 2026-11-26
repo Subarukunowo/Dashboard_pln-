@@ -1,4 +1,5 @@
 *.log
+*.md
 .DS_Store
 .env
 .env.staging
@@ -13,6 +14,7 @@
 /.phpunit.cache
 /.vscode
 /.zed
+/build
 /auth.json
 /node_modules
 /public/build
