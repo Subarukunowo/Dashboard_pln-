@@ -9,18 +9,19 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-public function up()
-{
-    Schema::create('user_devices', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-        $table->string('device_token')->unique(); // fingerprint unik
-        $table->string('device_name');            // nama perangkat
-        $table->string('ip_address');
-        $table->timestamp('last_seen_at');
-        $table->timestamps();
-    });
-}
+    public function up()
+    {
+        Schema::create('user_devices', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('device_token')->unique(); // fingerprint unik
+            $table->string('device_name');            // nama perangkat
+            $table->string('ip_address');
+            $table->timestamp('last_seen_at');
+            $table->timestamps();
+        });
+    }
+
     /**
      * Reverse the migrations.
      */

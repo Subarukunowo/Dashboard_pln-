@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -36,7 +36,7 @@ return new class extends Migration
         });
 
         // Drop unique key lama (tahun, bulan) kalau ada, ganti ke (tahun, bulan, tipe_losses)
-        $indexes = collect(DB::select("SHOW INDEX FROM rt_fact_produksi"))
+        $indexes = collect(DB::select('SHOW INDEX FROM rt_fact_produksi'))
             ->pluck('Key_name')
             ->unique();
 

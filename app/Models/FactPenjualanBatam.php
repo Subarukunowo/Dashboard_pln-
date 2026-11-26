@@ -2,18 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Builder;
-use App\Models\DimGolongan;
-use App\Models\DimMetrik;
-use App\Models\DimPeriode;
-use App\Models\DimTahun;
 
 class FactPenjualanBatam extends Model
 {
     protected $table = 'fact_penjualan_batam';
+
     protected $guarded = ['id'];
+
     public $timestamps = false;
 
     protected $casts = [
@@ -25,7 +23,6 @@ class FactPenjualanBatam extends Model
     /**
      * Relasi ke dimension tables
      */
-   
     public function periode(): BelongsTo
     {
         return $this->belongsTo(DimPeriode::class, 'dim_periode_id');
@@ -113,6 +110,7 @@ class FactPenjualanBatam extends Model
         if ($this->nilai_rkap && $this->nilai_rkap > 0) {
             return round(($this->nilai_aktual / $this->nilai_rkap) * 100, 2);
         }
+
         return null;
     }
 }

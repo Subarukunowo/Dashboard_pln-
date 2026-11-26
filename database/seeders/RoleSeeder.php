@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 use App\Models\User;
+use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RoleSeeder extends Seeder
 {
@@ -18,7 +18,7 @@ class RoleSeeder extends Seeder
         $permissions = [
             'approve devices',
             'manage users',
-            'view logs'
+            'view logs',
         ];
 
         foreach ($permissions as $permission) {
@@ -28,11 +28,11 @@ class RoleSeeder extends Seeder
         $admin->syncPermissions($permissions);
 
         // 2. Tentukan Email Target (Gunakan yang ada di database kamu!)
-        $email = 'sandymuliakesuma@gmail.com'; 
+        $email = 'sandymuliakesuma@gmail.com';
 
         // 3. Cari user, kalau tidak ada kita buatkan sekalian
         $sandy = User::where('email', $email)->first();
-        
+
         if ($sandy) {
             $sandy->assignRole($admin);
             $this->command->info("Role admin sudah diberikan ke: $email");

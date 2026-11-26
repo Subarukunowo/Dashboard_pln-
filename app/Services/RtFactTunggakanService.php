@@ -26,13 +26,13 @@ class RtFactTunggakanService extends BaseService
     private function hitungTotalPalTs(array $data): array
     {
         if (array_key_exists('pal_berjalan', $data) || array_key_exists('pal_tunggakan', $data)) {
-            $palBerjalan  = (float) ($data['pal_berjalan'] ?? 0);
+            $palBerjalan = (float) ($data['pal_berjalan'] ?? 0);
             $palTunggakan = (float) ($data['pal_tunggakan'] ?? 0);
-            $data['pal']  = $palBerjalan + $palTunggakan;
+            $data['pal'] = $palBerjalan + $palTunggakan;
         }
 
         if (array_key_exists('ts_berjalan', $data) || array_key_exists('ts_tunggakan', $data)) {
-            $tsBerjalan  = (float) ($data['ts_berjalan'] ?? 0);
+            $tsBerjalan = (float) ($data['ts_berjalan'] ?? 0);
             $tsTunggakan = (float) ($data['ts_tunggakan'] ?? 0);
             $data['tagihan_susulan'] = $tsBerjalan + $tsTunggakan;
         }
@@ -53,7 +53,7 @@ class RtFactTunggakanService extends BaseService
 
         if ($tipe === 'realisasi') {
             $jumlahTunggakan = (float) ($data['jumlah_tunggakan'] ?? 0);
-            $pendapatan      = (float) ($data['pendapatan'] ?? 0);
+            $pendapatan = (float) ($data['pendapatan'] ?? 0);
 
             $data['ratio_pct'] = $pendapatan > 0
                 ? round(($jumlahTunggakan / $pendapatan) * 100, 6)
@@ -76,14 +76,14 @@ class RtFactTunggakanService extends BaseService
         $existing = $this->repository->findById($id);
 
         $merged = array_merge([
-            'tipe'             => $existing->tipe,
-            'pal_berjalan'     => $existing->pal_berjalan ?? 0,
-            'pal_tunggakan'    => $existing->pal_tunggakan ?? 0,
-            'ts_berjalan'      => $existing->ts_berjalan ?? 0,
-            'ts_tunggakan'     => $existing->ts_tunggakan ?? 0,
+            'tipe' => $existing->tipe,
+            'pal_berjalan' => $existing->pal_berjalan ?? 0,
+            'pal_tunggakan' => $existing->pal_tunggakan ?? 0,
+            'ts_berjalan' => $existing->ts_berjalan ?? 0,
+            'ts_tunggakan' => $existing->ts_tunggakan ?? 0,
             'jumlah_tunggakan' => $existing->jumlah_tunggakan ?? 0,
-            'pendapatan'       => $existing->pendapatan ?? 0,
-            'ratio_pct'        => $existing->ratio_pct ?? 0,
+            'pendapatan' => $existing->pendapatan ?? 0,
+            'ratio_pct' => $existing->ratio_pct ?? 0,
         ], $data);
 
         $merged = $this->hitungTotalPalTs($merged);
@@ -91,15 +91,15 @@ class RtFactTunggakanService extends BaseService
 
         // Jika salah satu field breakdown PAL dikirim, simpan seluruh breakdown + totalnya
         if (array_key_exists('pal_berjalan', $data) || array_key_exists('pal_tunggakan', $data)) {
-            $data['pal_berjalan']  = $merged['pal_berjalan'];
+            $data['pal_berjalan'] = $merged['pal_berjalan'];
             $data['pal_tunggakan'] = $merged['pal_tunggakan'];
-            $data['pal']           = $merged['pal'];
+            $data['pal'] = $merged['pal'];
         }
 
         // Jika salah satu field breakdown TS dikirim, simpan seluruh breakdown + totalnya
         if (array_key_exists('ts_berjalan', $data) || array_key_exists('ts_tunggakan', $data)) {
-            $data['ts_berjalan']     = $merged['ts_berjalan'];
-            $data['ts_tunggakan']    = $merged['ts_tunggakan'];
+            $data['ts_berjalan'] = $merged['ts_berjalan'];
+            $data['ts_tunggakan'] = $merged['ts_tunggakan'];
             $data['tagihan_susulan'] = $merged['tagihan_susulan'];
         }
 
@@ -123,7 +123,7 @@ class RtFactTunggakanService extends BaseService
                     $exists = $this->repository->all([
                         'tahun' => $tahun,
                         'bulan' => $bulan,
-                        'tipe'  => $tipe,
+                        'tipe' => $tipe,
                     ])->isNotEmpty();
 
                     if ($exists) {
@@ -131,18 +131,18 @@ class RtFactTunggakanService extends BaseService
                     }
 
                     $payload = [
-                        'tahun'            => $tahun,
-                        'bulan'            => $bulan,
-                        'tipe'             => $tipe,
-                        'pal'              => 0,
-                        'pal_berjalan'     => 0,
-                        'pal_tunggakan'    => 0,
-                        'tagihan_susulan'  => 0,
-                        'ts_berjalan'      => 0,
-                        'ts_tunggakan'     => 0,
+                        'tahun' => $tahun,
+                        'bulan' => $bulan,
+                        'tipe' => $tipe,
+                        'pal' => 0,
+                        'pal_berjalan' => 0,
+                        'pal_tunggakan' => 0,
+                        'tagihan_susulan' => 0,
+                        'ts_berjalan' => 0,
+                        'ts_tunggakan' => 0,
                         'jumlah_tunggakan' => 0,
-                        'pendapatan'       => 0,
-                        'sumber'           => 'manual',
+                        'pendapatan' => 0,
+                        'sumber' => 'manual',
                     ];
 
                     if ($tipe === 'target') {
@@ -160,44 +160,44 @@ class RtFactTunggakanService extends BaseService
         $rows = $this->repository->all(['tahun' => $tahun])->sortBy('bulan');
 
         $tahunEfektif = $tahun;
-        $isFallback   = false;
+        $isFallback = false;
 
         if ($rows->isEmpty()) {
             $tahunEfektif = $tahun - 1;
-            $isFallback   = true;
+            $isFallback = true;
             $rows = $this->repository->all(['tahun' => $tahunEfektif])->sortBy('bulan');
         }
 
         $bulanNama = [
-            1=>'JANUARI',2=>'FEBRUARI',3=>'MARET',4=>'APRIL',5=>'MEI',6=>'JUNI',
-            7=>'JULI',8=>'AGUSTUS',9=>'SEPTEMBER',10=>'OKTOBER',11=>'NOVEMBER',12=>'DESEMBER',
+            1 => 'JANUARI', 2 => 'FEBRUARI', 3 => 'MARET', 4 => 'APRIL', 5 => 'MEI', 6 => 'JUNI',
+            7 => 'JULI', 8 => 'AGUSTUS', 9 => 'SEPTEMBER', 10 => 'OKTOBER', 11 => 'NOVEMBER', 12 => 'DESEMBER',
         ];
 
         $grouped = $rows->groupBy('bulan')->map(function ($rowsBulan, $bulan) use ($bulanNama) {
             $realisasi = $rowsBulan->firstWhere('tipe', 'realisasi');
-            $target    = $rowsBulan->firstWhere('tipe', 'target');
+            $target = $rowsBulan->firstWhere('tipe', 'target');
 
             return [
-                'idRealisasi'     => $realisasi->id ?? null,
-                'idTarget'        => $target->id ?? null,
-                'bulan'           => $bulanNama[$bulan] ?? $bulan,
-                'pal'             => (float) ($realisasi->pal ?? 0),
-                'palBerjalan'     => (float) ($realisasi->pal_berjalan ?? 0),
-                'palTunggakan'    => (float) ($realisasi->pal_tunggakan ?? 0),
-                'tagihanSusulan'  => (float) ($realisasi->tagihan_susulan ?? 0),
-                'tsBerjalan'      => (float) ($realisasi->ts_berjalan ?? 0),
-                'tsTunggakan'     => (float) ($realisasi->ts_tunggakan ?? 0),
+                'idRealisasi' => $realisasi->id ?? null,
+                'idTarget' => $target->id ?? null,
+                'bulan' => $bulanNama[$bulan] ?? $bulan,
+                'pal' => (float) ($realisasi->pal ?? 0),
+                'palBerjalan' => (float) ($realisasi->pal_berjalan ?? 0),
+                'palTunggakan' => (float) ($realisasi->pal_tunggakan ?? 0),
+                'tagihanSusulan' => (float) ($realisasi->tagihan_susulan ?? 0),
+                'tsBerjalan' => (float) ($realisasi->ts_berjalan ?? 0),
+                'tsTunggakan' => (float) ($realisasi->ts_tunggakan ?? 0),
                 'jumlahTunggakan' => (float) ($realisasi->jumlah_tunggakan ?? 0),
-                'pendapatan'      => (float) ($realisasi->pendapatan ?? 0),
-                'ratioTunggakan'  => (float) (($realisasi->ratio_pct ?? 0) / 100),
-                'ratioTarget'     => (float) (($target->ratio_pct ?? self::DEFAULT_RATIO_TARGET_PCT) / 100),
+                'pendapatan' => (float) ($realisasi->pendapatan ?? 0),
+                'ratioTunggakan' => (float) (($realisasi->ratio_pct ?? 0) / 100),
+                'ratioTarget' => (float) (($target->ratio_pct ?? self::DEFAULT_RATIO_TARGET_PCT) / 100),
             ];
         })->sortKeys()->values()->all();
 
         return [
-            'data'          => $grouped,
+            'data' => $grouped,
             'tahun_efektif' => $tahunEfektif,
-            'is_fallback'   => $isFallback,
+            'is_fallback' => $isFallback,
         ];
     }
 }

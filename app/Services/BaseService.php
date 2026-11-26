@@ -40,8 +40,9 @@ abstract class BaseService
     {
         return $this->repository->delete($id);
     }
+
     public function getModel(): Model
-{
-    return $this->repository->getModel();
-}
+    {
+        return $this->repository->getModel();
+    }
 }

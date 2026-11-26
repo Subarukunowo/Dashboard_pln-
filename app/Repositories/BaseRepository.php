@@ -6,6 +6,7 @@ use App\Repositories\Contracts\BaseRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection as SupportCollection;
 
 abstract class BaseRepository implements BaseRepositoryInterface
 {
@@ -14,14 +15,14 @@ abstract class BaseRepository implements BaseRepositoryInterface
     public function all(array $filters = []): Collection
     {
         return $this->model->newQuery()
-            ->when(!empty($filters), fn ($q) => $this->applyFilters($q, $filters))
+            ->when(! empty($filters), fn ($q) => $this->applyFilters($q, $filters))
             ->get();
     }
 
     public function paginate(int $perPage = 15, array $filters = []): LengthAwarePaginator
     {
         return $this->model->newQuery()
-            ->when(!empty($filters), fn ($q) => $this->applyFilters($q, $filters))
+            ->when(! empty($filters), fn ($q) => $this->applyFilters($q, $filters))
             ->latest()
             ->paginate($perPage);
     }
@@ -50,16 +51,48 @@ abstract class BaseRepository implements BaseRepositoryInterface
 
         return $record->delete();
     }
+
     public function getModel(): Model
     {
-    return $this->model;
+        return $this->model;
     }
+
+    public function updateOrCreateRow(array $attributes, array $values = []): Model
+    {
+        $existing = $this->applyFilters($this->model->newQuery(), $attributes)->first();
+
+        if ($existing) {
+            $existing->update($values);
+
+            return $existing;
+        }
+
+        return $this->create(array_merge($attributes, $values));
+    }
+
+    public function deleteByFilters(array $filters): int
+    {
+        return $this->applyFilters($this->model->newQuery(), $filters)->delete();
+    }
+
     /**
-     * Override in child repositories to add model-specific filter logic.
+     * Default filter handler: key => value (array/Collection uses whereIn).
+     * Child repositories may override for custom filter behavior.
      */
     protected function applyFilters($query, array $filters)
     {
+        foreach ($filters as $column => $value) {
+            if ($value === null) {
+                continue;
+            }
+            if ($value instanceof SupportCollection) {
+                $value = $value->all();
+            }
+            is_array($value)
+                ? $query->whereIn($column, $value)
+                : $query->where($column, $value);
+        }
+
         return $query;
     }
-    
 }

@@ -9,21 +9,21 @@ class RtFactTunggakan extends Model
     protected $table = 'rt_fact_tunggakan';
 
     protected $fillable = [
-    'tahun',
-    'bulan',
-    'tipe',
-    'pal',
-    'pal_berjalan',
-    'pal_tunggakan',
-    'tagihan_susulan',
-    'ts_berjalan',
-    'ts_tunggakan',
-    'jumlah_tunggakan',
-    'pendapatan',
-    'ratio_pct',
-    'sumber',
-];
- 
+        'tahun',
+        'bulan',
+        'tipe',
+        'pal',
+        'pal_berjalan',
+        'pal_tunggakan',
+        'tagihan_susulan',
+        'ts_berjalan',
+        'ts_tunggakan',
+        'jumlah_tunggakan',
+        'pendapatan',
+        'ratio_pct',
+        'sumber',
+    ];
+
     protected $casts = [
         'tahun' => 'integer',
         'bulan' => 'integer',

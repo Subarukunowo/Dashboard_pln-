@@ -21,10 +21,10 @@ class RtFactHjr extends Model
     ];
 
     protected $casts = [
-        'tahun'        => 'integer',
-        'bulan'        => 'integer',
-        'is_triwulan'  => 'boolean',
+        'tahun' => 'integer',
+        'bulan' => 'integer',
+        'is_triwulan' => 'boolean',
         'is_akumulasi' => 'boolean',
-        'nilai_rpkwh'  => 'decimal:6',
+        'nilai_rpkwh' => 'decimal:6',
     ];
 }

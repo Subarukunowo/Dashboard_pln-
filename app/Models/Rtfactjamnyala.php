@@ -21,11 +21,11 @@ class RtFactJamNyala extends Model
     ];
 
     protected $casts = [
-        'tahun'          => 'integer',
-        'bulan'          => 'integer',
-        'is_triwulan'    => 'boolean',
-        'is_akumulasi'   => 'boolean',
-        'nilai_jam'      => 'decimal:2',
+        'tahun' => 'integer',
+        'bulan' => 'integer',
+        'is_triwulan' => 'boolean',
+        'is_akumulasi' => 'boolean',
+        'nilai_jam' => 'decimal:2',
         'pct_pencapaian' => 'decimal:6',
     ];
 }

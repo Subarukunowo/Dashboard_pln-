@@ -17,14 +17,14 @@ class RtFactLossesService extends BaseService
     public function getChartData(int $tahun, string $tipe = 'realisasi'): array
     {
         // Fallback ke tahun sebelumnya jika tidak ada data produksi sama sekali
-        $hasData      = $this->produksiRepo->all(['tahun' => $tahun])->isNotEmpty();
+        $hasData = $this->produksiRepo->all(['tahun' => $tahun])->isNotEmpty();
         $tahunEfektif = $hasData ? $tahun : $tahun - 1;
 
         return [
             'tahun_efektif' => $tahunEfektif,
-            'is_fallback'   => !$hasData,
-            'withEmin'      => $this->buildSource($tahunEfektif, 'dengan_emin', $tipe),
-            'withoutEmin'   => $this->buildSource($tahunEfektif, 'tanpa_emin', $tipe),
+            'is_fallback' => ! $hasData,
+            'withEmin' => $this->buildSource($tahunEfektif, 'dengan_emin', $tipe),
+            'withoutEmin' => $this->buildSource($tahunEfektif, 'tanpa_emin', $tipe),
         ];
     }
 
@@ -54,41 +54,44 @@ class RtFactLossesService extends BaseService
     protected function buildSource(int $tahun, string $tipeLosses, string $tipe): array
     {
         $produksi = $this->produksiRepo->all([
-            'tahun'       => $tahun,
+            'tahun' => $tahun,
             'tipe_losses' => $tipeLosses,
         ])->keyBy('bulan');
 
         // Target % hanya disimpan manual di rt_fact_losses (kategori jaringan)
         $target = $this->repository->all([
-            'tahun'        => $tahun,
-            'tipe_losses'  => $tipeLosses,
-            'tipe'         => 'target',
-            'is_triwulan'  => 0,
+            'tahun' => $tahun,
+            'tipe_losses' => $tipeLosses,
+            'tipe' => 'target',
+            'is_triwulan' => 0,
             'is_akumulasi' => 0,
         ])->groupBy('bulan');
 
         $result = [];
 
         // akumulator untuk hitung persentase akumulasi (sum losses / sum pembagi)
-        $akumLossesTrans = 0.0; $akumLokoTrans = 0.0;
-        $akumLossesDist  = 0.0; $akumLokoDist  = 0.0;
-        $akumLossesJar   = 0.0; $akumProdNetto = 0.0;
+        $akumLossesTrans = 0.0;
+        $akumLokoTrans = 0.0;
+        $akumLossesDist = 0.0;
+        $akumLokoDist = 0.0;
+        $akumLossesJar = 0.0;
+        $akumProdNetto = 0.0;
 
         for ($bulan = 1; $bulan <= 12; $bulan++) {
             $p = $produksi[$bulan] ?? null;
 
-            $prodBruto  = (float) ($p?->prod_bruto ?? 0);
-            $prodNetto  = (float) ($p?->prod_netto ?? 0);
-            $lokoTrans  = (float) ($p?->loko_transmisi ?? 0);
-            $siapSalur  = (float) ($p?->siap_salur_transmisi ?? 0);
-            $psGi       = (float) ($p?->ps_gi ?? 0);
-            $interkon   = (float) ($p?->interkoneksi ?? 0);
-            $psDist     = (float) ($p?->ps_distribusi ?? 0);
-            $kirimLain  = (float) ($p?->blkg_padang ?? 0)
-                        + (float) ($p?->sembulang   ?? 0)
-                        + (float) ($p?->buluh       ?? 0)
-                        + (float) ($p?->p_nguan     ?? 0);
-            $penjualan  = (float) ($p?->penjualan_tul3_09 ?? 0);
+            $prodBruto = (float) ($p?->prod_bruto ?? 0);
+            $prodNetto = (float) ($p?->prod_netto ?? 0);
+            $lokoTrans = (float) ($p?->loko_transmisi ?? 0);
+            $siapSalur = (float) ($p?->siap_salur_transmisi ?? 0);
+            $psGi = (float) ($p?->ps_gi ?? 0);
+            $interkon = (float) ($p?->interkoneksi ?? 0);
+            $psDist = (float) ($p?->ps_distribusi ?? 0);
+            $kirimLain = (float) ($p?->blkg_padang ?? 0)
+                        + (float) ($p?->sembulang ?? 0)
+                        + (float) ($p?->buluh ?? 0)
+                        + (float) ($p?->p_nguan ?? 0);
+            $penjualan = (float) ($p?->penjualan_tul3_09 ?? 0);
 
             // ── Losses Transmisi ──────────────────────────────────────────
             $lossesTransKwh = $lokoTrans - $siapSalur - $psGi;
@@ -97,7 +100,7 @@ class RtFactLossesService extends BaseService
             // ── Losses Distribusi ─────────────────────────────────────────
             // Produksi Siap Salur Batam (kolom L) → Loko Distribusi (kolom N)
             $produksiSiapSalur = $prodNetto - $lossesTransKwh - $psGi;
-            $lokoDist          = $produksiSiapSalur - $interkon;
+            $lokoDist = $produksiSiapSalur - $interkon;
 
             $lossesDistKwh = $lokoDist - $psDist - $kirimLain - $penjualan;
             $lossesDistPct = $lokoDist != 0 ? $lossesDistKwh / $lokoDist : 0;
@@ -107,13 +110,16 @@ class RtFactLossesService extends BaseService
             $lossesJarPct = $prodNetto != 0 ? $lossesJarKwh / $prodNetto : 0;
 
             // ── Akumulasi (sum kwh / sum pembagi s.d. bulan ini) ────────────
-            $akumLossesTrans += $lossesTransKwh; $akumLokoTrans += $lokoTrans;
-            $akumLossesDist  += $lossesDistKwh;  $akumLokoDist  += $lokoDist;
-            $akumLossesJar   += $lossesJarKwh;   $akumProdNetto += $prodNetto;
+            $akumLossesTrans += $lossesTransKwh;
+            $akumLokoTrans += $lokoTrans;
+            $akumLossesDist += $lossesDistKwh;
+            $akumLokoDist += $lokoDist;
+            $akumLossesJar += $lossesJarKwh;
+            $akumProdNetto += $prodNetto;
 
             $lossesTransAkumPct = $akumLokoTrans != 0 ? $akumLossesTrans / $akumLokoTrans : 0;
-            $lossesDistAkumPct  = $akumLokoDist  != 0 ? $akumLossesDist  / $akumLokoDist  : 0;
-            $lossesJarAkumPct   = $akumProdNetto != 0 ? $akumLossesJar   / $akumProdNetto : 0;
+            $lossesDistAkumPct = $akumLokoDist != 0 ? $akumLossesDist / $akumLokoDist : 0;
+            $lossesJarAkumPct = $akumProdNetto != 0 ? $akumLossesJar / $akumProdNetto : 0;
 
             $tJaringan = ($target[$bulan] ?? collect())->firstWhere('kategori', 'jaringan');
 
@@ -121,31 +127,31 @@ class RtFactLossesService extends BaseService
                 'bulan' => $bulan,
 
                 // produksi (data primer, tetap editable)
-                'prodBruto'    => $prodBruto,
-                'prodNetto'    => $prodNetto,
-                'lokoTransmisi'=> $lokoTrans,
-                'siapSalur'    => $siapSalur,
-                'psGi'         => $psGi,
+                'prodBruto' => $prodBruto,
+                'prodNetto' => $prodNetto,
+                'lokoTransmisi' => $lokoTrans,
+                'siapSalur' => $siapSalur,
+                'psGi' => $psGi,
                 'interkoneksi' => $interkon,
                 'psDistribusi' => $psDist,
-                'kirimUnitLain'=> $kirimLain,
-                'penjualan'    => $penjualan,
+                'kirimUnitLain' => $kirimLain,
+                'penjualan' => $penjualan,
 
                 // losses transmisi (dihitung)
-                'lossesKwh'     => $lossesTransKwh,
+                'lossesKwh' => $lossesTransKwh,
                 'lossesBulanan' => $lossesTransPct,
-                'lossesAkum'    => $lossesTransAkumPct,
+                'lossesAkum' => $lossesTransAkumPct,
 
                 // losses distribusi (dihitung)
-                'lokoDistribusi'          => $lokoDist,
-                'lossesDistribusiKwh'     => $lossesDistKwh,
+                'lokoDistribusi' => $lokoDist,
+                'lossesDistribusiKwh' => $lossesDistKwh,
                 'lossesDistribusiBulanan' => $lossesDistPct,
-                'lossesDistribusiAkum'    => $lossesDistAkumPct,
+                'lossesDistribusiAkum' => $lossesDistAkumPct,
 
                 // losses jaringan (dihitung)
-                'lossesJaringanKwh'     => $lossesJarKwh,
+                'lossesJaringanKwh' => $lossesJarKwh,
                 'lossesJaringanBulanan' => $lossesJarPct,
-                'lossesJaringanAkum'    => $lossesJarAkumPct,
+                'lossesJaringanAkum' => $lossesJarAkumPct,
 
                 // target jaringan (satu-satunya nilai manual)
                 'lossesTarget' => (float) ($tJaringan?->nilai_pct ?? 0) / 100,

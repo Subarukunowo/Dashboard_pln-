@@ -22,13 +22,13 @@ class RtFactPendapatanRepository extends BaseRepository
             : $q->where($column, $value);
 
         return $query
-            ->when(isset($filters['tahun']),            fn($q) => $applyWhere($q, 'tahun', $filters['tahun']))
-            ->when(isset($filters['bulan']),             fn($q) => $applyWhere($q, 'bulan', $filters['bulan']))
-            ->when(isset($filters['tipe']),              fn($q) => $applyWhere($q, 'tipe', $filters['tipe']))
-            ->when(isset($filters['golongan_kode']),     fn($q) => $applyWhere($q, 'golongan_kode', $filters['golongan_kode']))
-            ->when(isset($filters['sub_golongan_kode']), fn($q) => $applyWhere($q, 'sub_golongan_kode', $filters['sub_golongan_kode']))
-            ->when(isset($filters['is_triwulan']),       fn($q) => $applyWhere($q, 'is_triwulan', $filters['is_triwulan']))
-            ->when(isset($filters['is_akumulasi']),      fn($q) => $applyWhere($q, 'is_akumulasi', $filters['is_akumulasi']))
-            ->when(isset($filters['sumber']),            fn($q) => $applyWhere($q, 'sumber', $filters['sumber']));
+            ->when(isset($filters['tahun']), fn ($q) => $applyWhere($q, 'tahun', $filters['tahun']))
+            ->when(isset($filters['bulan']), fn ($q) => $applyWhere($q, 'bulan', $filters['bulan']))
+            ->when(isset($filters['tipe']), fn ($q) => $applyWhere($q, 'tipe', $filters['tipe']))
+            ->when(isset($filters['golongan_kode']), fn ($q) => $applyWhere($q, 'golongan_kode', $filters['golongan_kode']))
+            ->when(isset($filters['sub_golongan_kode']), fn ($q) => $applyWhere($q, 'sub_golongan_kode', $filters['sub_golongan_kode']))
+            ->when(isset($filters['is_triwulan']), fn ($q) => $applyWhere($q, 'is_triwulan', $filters['is_triwulan']))
+            ->when(isset($filters['is_akumulasi']), fn ($q) => $applyWhere($q, 'is_akumulasi', $filters['is_akumulasi']))
+            ->when(isset($filters['sumber']), fn ($q) => $applyWhere($q, 'sumber', $filters['sumber']));
     }
 }

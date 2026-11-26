@@ -9,14 +9,14 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-  public function up()
-{
-    Schema::table('users', function (Blueprint $table) {
-        $table->string('google_id')->nullable()->unique();
-        $table->string('avatar')->nullable();
-        $table->string('password')->nullable()->change();
-    });
-}
+    public function up()
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('google_id')->nullable()->unique();
+            $table->string('avatar')->nullable();
+            $table->string('password')->nullable()->change();
+        });
+    }
 
     /**
      * Reverse the migrations.

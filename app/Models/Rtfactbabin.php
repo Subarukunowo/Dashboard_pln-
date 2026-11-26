@@ -20,10 +20,10 @@ class RtFactBabin extends Model
     ];
 
     protected $casts = [
-        'tahun'        => 'integer',
-        'bulan'        => 'integer',
+        'tahun' => 'integer',
+        'bulan' => 'integer',
         'is_akumulasi' => 'boolean',
-        'nilai_kwh'    => 'decimal:6',
-        'nilai_rp'     => 'decimal:6',
+        'nilai_kwh' => 'decimal:6',
+        'nilai_rp' => 'decimal:6',
     ];
 }

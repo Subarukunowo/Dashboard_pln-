@@ -17,62 +17,62 @@ class RtFactPenjualanService extends BaseService
     public function getChartData(int $tahun): array
     {
         // Fallback ke tahun sebelumnya jika kosong
-        $hasData      = $this->repository->all(['tahun' => $tahun, 'is_triwulan' => 0])->isNotEmpty();
+        $hasData = $this->repository->all(['tahun' => $tahun, 'is_triwulan' => 0])->isNotEmpty();
         $tahunEfektif = $hasData ? $tahun : $tahun - 1;
 
         $allData = $this->repository->all(['tahun' => $tahunEfektif, 'is_triwulan' => 0]);
 
-        $bulananTarget    = $allData->where('is_akumulasi', 0)->where('tipe', 'target')->groupBy('sub_golongan_kode');
+        $bulananTarget = $allData->where('is_akumulasi', 0)->where('tipe', 'target')->groupBy('sub_golongan_kode');
         $bulananRealisasi = $allData->where('is_akumulasi', 0)->where('tipe', 'realisasi')->groupBy('sub_golongan_kode');
-        $akumTarget       = $allData->where('is_akumulasi', 1)->where('tipe', 'target')->groupBy('sub_golongan_kode');
-        $akumRealisasi    = $allData->where('is_akumulasi', 1)->where('tipe', 'realisasi')->groupBy('sub_golongan_kode');
+        $akumTarget = $allData->where('is_akumulasi', 1)->where('tipe', 'target')->groupBy('sub_golongan_kode');
+        $akumRealisasi = $allData->where('is_akumulasi', 1)->where('tipe', 'realisasi')->groupBy('sub_golongan_kode');
 
         $allKodes = $bulananTarget->keys()->merge($bulananRealisasi->keys())->unique()->values();
 
         $perTarif = [];
         foreach ($allKodes as $kode) {
-            $t  = $this->toMonthly($bulananTarget[$kode]    ?? collect(), 'nilai_kwh');
-            $r  = $this->toMonthly($bulananRealisasi[$kode] ?? collect(), 'nilai_kwh');
-            $ta = $this->toMonthly($akumTarget[$kode]       ?? collect(), 'nilai_kwh');
-            $ra = $this->toMonthly($akumRealisasi[$kode]    ?? collect(), 'nilai_kwh');
+            $t = $this->toMonthly($bulananTarget[$kode] ?? collect(), 'nilai_kwh');
+            $r = $this->toMonthly($bulananRealisasi[$kode] ?? collect(), 'nilai_kwh');
+            $ta = $this->toMonthly($akumTarget[$kode] ?? collect(), 'nilai_kwh');
+            $ra = $this->toMonthly($akumRealisasi[$kode] ?? collect(), 'nilai_kwh');
 
             $perTarif[$kode] = [
-                'target'        => $t,
-                'realisasi'     => $r,
-                'targetAkum'    => $ta,
+                'target' => $t,
+                'realisasi' => $r,
+                'targetAkum' => $ta,
                 'realisasiAkum' => $ra,
             ];
         }
 
         // JUMLAH untuk view utama
         $jumlah = $perTarif['JUMLAH'] ?? [
-            'target'        => array_fill(0, 12, 0),
-            'realisasi'     => array_fill(0, 12, 0),
-            'targetAkum'    => array_fill(0, 12, 0),
+            'target' => array_fill(0, 12, 0),
+            'realisasi' => array_fill(0, 12, 0),
+            'targetAkum' => array_fill(0, 12, 0),
             'realisasiAkum' => array_fill(0, 12, 0),
         ];
 
         // % pencapaian bulanan
         $persenBulanan = array_map(
-            fn($r, $t) => $t > 0 ? round($r / $t * 100, 2) : null,
+            fn ($r, $t) => $t > 0 ? round($r / $t * 100, 2) : null,
             $jumlah['realisasi'], $jumlah['target']
         );
 
         // % pencapaian akumulasi
         $persenAkumulasi = array_map(
-            fn($r, $t) => $t > 0 ? round($r / $t * 100, 2) : null,
+            fn ($r, $t) => $t > 0 ? round($r / $t * 100, 2) : null,
             $jumlah['realisasiAkum'], $jumlah['targetAkum']
         );
 
         return [
-            'tahun_efektif'   => $tahunEfektif,
-            'is_fallback'     => !$hasData,
-            'bulanan'         => $jumlah,
-            'persenBulanan'   => $persenBulanan,
-            'akumulasi'       => ['target' => $jumlah['targetAkum'], 'realisasi' => $jumlah['realisasiAkum']],
+            'tahun_efektif' => $tahunEfektif,
+            'is_fallback' => ! $hasData,
+            'bulanan' => $jumlah,
+            'persenBulanan' => $persenBulanan,
+            'akumulasi' => ['target' => $jumlah['targetAkum'], 'realisasi' => $jumlah['realisasiAkum']],
             'persenAkumulasi' => $persenAkumulasi,
-            'perTarif'        => $perTarif,
-            'tarifList'       => $allKodes->values()->all(),
+            'perTarif' => $perTarif,
+            'tarifList' => $allKodes->values()->all(),
         ];
     }
 
@@ -85,7 +85,7 @@ class RtFactPenjualanService extends BaseService
      */
     public function resolveGolonganKode(?string $subGolonganKode): ?string
     {
-        if (!$subGolonganKode) {
+        if (! $subGolonganKode) {
             return null;
         }
 
@@ -99,7 +99,7 @@ class RtFactPenjualanService extends BaseService
 
     public function create(array $data): Model
     {
-        if (!empty($data['sub_golongan_kode'])) {
+        if (! empty($data['sub_golongan_kode'])) {
             $resolved = $this->resolveGolonganKode($data['sub_golongan_kode']);
             if ($resolved !== null) {
                 $data['golongan_kode'] = $resolved;
@@ -111,7 +111,7 @@ class RtFactPenjualanService extends BaseService
 
     public function update(int|string $id, array $data): Model
     {
-        if (!empty($data['sub_golongan_kode'])) {
+        if (! empty($data['sub_golongan_kode'])) {
             $resolved = $this->resolveGolonganKode($data['sub_golongan_kode']);
             if ($resolved !== null) {
                 $data['golongan_kode'] = $resolved;
@@ -129,7 +129,7 @@ class RtFactPenjualanService extends BaseService
     public function buatTahun(int $tahun, string $tipe): array
     {
         return DB::transaction(function () use ($tahun, $tipe) {
-            $now  = now();
+            $now = now();
             $rows = [];
 
             $dims = RtDimSubGolongan::select('kode', 'golongan_kode')->get();
@@ -139,17 +139,17 @@ class RtFactPenjualanService extends BaseService
 
                 for ($bulan = 1; $bulan <= 12; $bulan++) {
                     $rows[] = [
-                        'tahun'             => $tahun,
-                        'bulan'             => $bulan,
-                        'tipe'              => $tipe,
-                        'golongan_kode'     => $dim->golongan_kode,
+                        'tahun' => $tahun,
+                        'bulan' => $bulan,
+                        'tipe' => $tipe,
+                        'golongan_kode' => $dim->golongan_kode,
                         'sub_golongan_kode' => $dim->kode,
-                        'nilai_kwh'         => 0,
-                        'is_triwulan'       => 0,
-                        'is_akumulasi'      => $isAkumulasi,
-                        'sumber'            => 'manual',
-                        'created_at'        => $now,
-                        'updated_at'        => $now,
+                        'nilai_kwh' => 0,
+                        'is_triwulan' => 0,
+                        'is_akumulasi' => $isAkumulasi,
+                        'sumber' => 'manual',
+                        'created_at' => $now,
+                        'updated_at' => $now,
                     ];
                 }
             }
@@ -166,6 +166,7 @@ class RtFactPenjualanService extends BaseService
         foreach ($rows as $row) {
             $result[$row->bulan - 1] = (float) $row->$field;
         }
+
         return $result;
     }
 }

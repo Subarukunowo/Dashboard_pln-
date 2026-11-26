@@ -22,11 +22,11 @@ class RtFactLosses extends Model
     ];
 
     protected $casts = [
-        'tahun'        => 'integer',
-        'bulan'        => 'integer',
-        'is_triwulan'  => 'boolean',
+        'tahun' => 'integer',
+        'bulan' => 'integer',
+        'is_triwulan' => 'boolean',
         'is_akumulasi' => 'boolean',
-        'nilai_pct'    => 'decimal:6',
-        'nilai_kwh'    => 'decimal:6',
+        'nilai_pct' => 'decimal:6',
+        'nilai_kwh' => 'decimal:6',
     ];
 }

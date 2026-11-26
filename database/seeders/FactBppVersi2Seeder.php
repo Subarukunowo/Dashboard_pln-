@@ -23,14 +23,14 @@ class FactBppVersi2Seeder extends Seeder
 
         foreach ($dataset as $row) {
             $idJenis = DB::table('dim_jenis_bpp')->where('nama_bpp', $row[0])->value('id_jenis_bpp');
-            
+
             foreach ($row[1] as $index => $nilai) {
                 if ($nilai !== null) { // Skip jika kosong/null
                     DB::table('fact_bpp')->updateOrInsert(
                         [
-                            'id_waktu'     => $index + 1,
+                            'id_waktu' => $index + 1,
                             'id_jenis_bpp' => $idJenis,
-                            'id_versi'     => $idVersi
+                            'id_versi' => $idVersi,
                         ],
                         ['nilai_bpp' => $nilai]
                     );

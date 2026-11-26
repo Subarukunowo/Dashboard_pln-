@@ -17,8 +17,8 @@ class GoogleSheetsService
     {
         $response = Http::get($this->url);
 
-        if (!$response->successful()) {
-            throw new \Exception("Gagal mengambil data");
+        if (! $response->successful()) {
+            throw new \Exception('Gagal mengambil data');
         }
 
         return $response->json();
@@ -27,14 +27,15 @@ class GoogleSheetsService
     public function getSheet($name)
     {
         $data = $this->fetch();
+
         return $data[$name] ?? [];
     }
 
     public function extractMonths($row)
     {
         return collect($row)
-            ->slice(6,6)
-            ->map(fn($v) => (float)$v)
+            ->slice(6, 6)
+            ->map(fn ($v) => (float) $v)
             ->values();
     }
 }

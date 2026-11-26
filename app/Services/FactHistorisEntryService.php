@@ -18,7 +18,7 @@ class FactHistorisEntryService
         'pelanggan',
         'daya_va',
         'rpkwh',
-        'pertumbuhan_yoy'
+        'pertumbuhan_yoy',
     ];
 
     // =========================================================
@@ -35,8 +35,15 @@ class FactHistorisEntryService
             return false;
         }
 
+        $now = Carbon::now();
+        $periodStart = Carbon::createFromDate($tahun, $bulan, 1)->startOfMonth();
+        if ($periodStart->gt($now->copy()->endOfMonth())) {
+            return false;
+        }
+
         $deadline = $this->getEditDeadline($tahun, $bulan);
-        return Carbon::now()->lte($deadline);
+
+        return $now->lte($deadline);
     }
 
     /**
@@ -58,19 +65,19 @@ class FactHistorisEntryService
         if ($tahun < 2026) {
             return [
                 'can_edit' => false,
-                'reason'   => 'Data historis 1997–2025 hanya bisa dibaca.',
+                'reason' => 'Data historis 1997–2025 hanya bisa dibaca.',
                 'deadline' => null,
             ];
         }
 
-        $deadline   = $this->getEditDeadline($tahun, $bulan);
-        $now        = Carbon::now();
-        $canEdit    = $now->lte($deadline);
-        $bulanNama  = Carbon::create()->month($bulan)->isoFormat('MMMM');
+        $deadline = $this->getEditDeadline($tahun, $bulan);
+        $now = Carbon::now();
+        $canEdit = $now->lte($deadline);
+        $bulanNama = Carbon::create()->month($bulan)->isoFormat('MMMM');
 
         return [
             'can_edit' => $canEdit,
-            'reason'   => $canEdit
+            'reason' => $canEdit
                 ? "Dapat diedit sampai {$deadline->translatedFormat('d F Y')}"
                 : "Periode {$bulanNama} {$tahun} sudah terkunci sejak {$deadline->translatedFormat('d F Y')}.",
             'deadline' => $deadline->toDateTimeString(),
@@ -83,7 +90,7 @@ class FactHistorisEntryService
 
     /**
      * Cek apakah sebuah tahun masih tersedia untuk input.
-     * 
+     *
      * Logika (Poin 2):
      * Tahun TIDAK dikunci selama masih ada minimal 1 bulan yang belum lewat deadline.
      * Tahun hanya akan hilang dari dropdown jika Bulan 1-12 SEMUANYA sudah lewat tanggal 7 bulan berikutnya.
@@ -95,6 +102,7 @@ class FactHistorisEntryService
                 return true;
             }
         }
+
         return false;
     }
 
@@ -103,11 +111,11 @@ class FactHistorisEntryService
      */
     public function getAvailableYears(int $startYear = 2026, int $yearsAhead = 2): Collection
     {
-        $now     = now();
+        $now = now();
         $endYear = $now->year + $yearsAhead;
 
         return collect(range($startYear, $endYear))
-            ->filter(fn($tahun) => $this->isYearEditable($tahun))
+            ->filter(fn ($tahun) => $this->isYearEditable($tahun))
             ->values();
     }
 
@@ -117,7 +125,7 @@ class FactHistorisEntryService
 
     /**
      * Pastikan entri dim_periode ada dan terisi dengan daftar metrik LENGKAP.
-     * 
+     *
      * Poin 3: Selalu simpan metrik_tersedia dengan daftar lengkap,
      * bukan hanya metrik yang diinput saat itu.
      */
@@ -125,7 +133,7 @@ class FactHistorisEntryService
     {
         $periode = DimPeriode::firstOrNew(['tahun' => $tahun]);
 
-        $periode->granularitas    = 'bulanan';
+        $periode->granularitas = 'bulanan';
         $periode->metrik_tersedia = json_encode(self::COMPLETE_METRICS);
         $periode->save();
 
@@ -138,9 +146,9 @@ class FactHistorisEntryService
 
     public function isYearComplete(int $tahun): bool
     {
-        $metrikCount   = DimMetrik::whereIn('kode', self::COMPLETE_METRICS)->count();
+        $metrikCount = DimMetrik::whereIn('kode', self::COMPLETE_METRICS)->count();
         $golonganCount = DimGolongan::count();
-        $required      = $metrikCount * $golonganCount * 12;
+        $required = $metrikCount * $golonganCount * 12;
 
         $actual = FactHistoris::where('tahun', $tahun)
             ->where('is_akumulasi', 0)

@@ -17,9 +17,9 @@ class RtFactJamNyalaService extends BaseService
     public function getChartData(int $tahun, string $tipe = 'realisasi'): array
     {
         $rows = $this->repository->all([
-            'tahun'        => $tahun,
-            'tipe'         => $tipe,
-            'is_triwulan'  => 0,
+            'tahun' => $tahun,
+            'tipe' => $tipe,
+            'is_triwulan' => 0,
             'is_akumulasi' => 0,
         ]);
 
@@ -27,21 +27,21 @@ class RtFactJamNyalaService extends BaseService
         if ($rows->isEmpty()) {
             $tahunEfektif = $tahun - 1;
             $rows = $this->repository->all([
-                'tahun'        => $tahunEfektif,
-                'tipe'         => $tipe,
-                'is_triwulan'  => 0,
+                'tahun' => $tahunEfektif,
+                'tipe' => $tipe,
+                'is_triwulan' => 0,
                 'is_akumulasi' => 0,
             ]);
         }
 
         $rows = $rows->sortBy(['golongan_kode', 'bulan']);
         $tarif = [];
-        $data  = [];
+        $data = [];
 
         foreach ($rows as $row) {
             $kode = $row->golongan_kode;
-            if (!isset($data[$kode])) {
-                $tarif[]     = $kode;
+            if (! isset($data[$kode])) {
+                $tarif[] = $kode;
                 $data[$kode] = array_fill(0, 12, null);
             }
             $data[$kode][$row->bulan - 1] = $row->nilai_jam !== null
@@ -70,12 +70,12 @@ class RtFactJamNyalaService extends BaseService
 
         if ($kodeList->isEmpty()) {
             return [
-                'created'       => 0,
-                'skipped'       => 0,
-                'failed'        => 0,
-                'total_kode'    => 0,
-                'tahun'         => $tahun,
-                'tipe'          => $tipe,
+                'created' => 0,
+                'skipped' => 0,
+                'failed' => 0,
+                'total_kode' => 0,
+                'tahun' => $tahun,
+                'tipe' => $tipe,
                 'failed_detail' => [],
             ];
         }
@@ -89,37 +89,38 @@ class RtFactJamNyalaService extends BaseService
             ->where('is_triwulan', 0)
             ->where('is_akumulasi', 0)
             ->get(['golongan_kode', 'bulan'])
-            ->map(fn ($r) => $r->golongan_kode . '|' . (int) $r->bulan)
+            ->map(fn ($r) => $r->golongan_kode.'|'.(int) $r->bulan)
             ->flip();
 
-        $now          = now();
-        $created      = 0;
-        $skipped      = 0;
-        $failed       = 0;
+        $now = now();
+        $created = 0;
+        $skipped = 0;
+        $failed = 0;
         $failedDetail = [];
 
         foreach ($kodeList as $kode) {
             for ($bulan = 1; $bulan <= 12; $bulan++) {
-                $key = $kode . '|' . $bulan;
+                $key = $kode.'|'.$bulan;
 
                 if (isset($existingSet[$key])) {
                     $skipped++;
+
                     continue;
                 }
 
                 try {
                     DB::transaction(function () use ($model, $tahun, $bulan, $tipe, $kode, $now) {
                         $model->create([
-                            'tahun'         => $tahun,
-                            'bulan'         => $bulan,
-                            'tipe'          => $tipe,
+                            'tahun' => $tahun,
+                            'bulan' => $bulan,
+                            'tipe' => $tipe,
                             'golongan_kode' => $kode,
-                            'nilai_jam'     => 0,
-                            'is_triwulan'   => 0,
-                            'is_akumulasi'  => 0,
-                            'sumber'        => 'manual',
-                            'created_at'    => $now,
-                            'updated_at'    => $now,
+                            'nilai_jam' => 0,
+                            'is_triwulan' => 0,
+                            'is_akumulasi' => 0,
+                            'sumber' => 'manual',
+                            'created_at' => $now,
+                            'updated_at' => $now,
                         ]);
                     });
                     $created++;
@@ -127,27 +128,27 @@ class RtFactJamNyalaService extends BaseService
                     $failed++;
                     $failedDetail[] = [
                         'golongan_kode' => $kode,
-                        'bulan'         => $bulan,
-                        'error'         => $e->getMessage(),
+                        'bulan' => $bulan,
+                        'error' => $e->getMessage(),
                     ];
                     Log::warning('[JamNyala] Gagal buat data', [
-                        'tahun'         => $tahun,
-                        'tipe'          => $tipe,
+                        'tahun' => $tahun,
+                        'tipe' => $tipe,
                         'golongan_kode' => $kode,
-                        'bulan'         => $bulan,
-                        'error'         => $e->getMessage(),
+                        'bulan' => $bulan,
+                        'error' => $e->getMessage(),
                     ]);
                 }
             }
         }
 
         return [
-            'created'       => $created,
-            'skipped'       => $skipped,
-            'failed'        => $failed,
-            'total_kode'    => $kodeList->count(),
-            'tahun'         => $tahun,
-            'tipe'          => $tipe,
+            'created' => $created,
+            'skipped' => $skipped,
+            'failed' => $failed,
+            'total_kode' => $kodeList->count(),
+            'tahun' => $tahun,
+            'tipe' => $tipe,
             'failed_detail' => $failedDetail,
         ];
     }
@@ -165,47 +166,51 @@ class RtFactJamNyalaService extends BaseService
         ];
 
         $rows = $this->repository->all([
-            'tahun'        => $tahun,
-            'tipe'         => $tipe,
-            'is_triwulan'  => 0,
+            'tahun' => $tahun,
+            'tipe' => $tipe,
+            'is_triwulan' => 0,
             'is_akumulasi' => 0,
         ]);
 
         $golonganMap = RtDimSubGolongan::pluck('golongan_kode', 'kode');
-        $summary     = [];
-        $grandTotal  = array_fill(0, 12, 0.0);
+        $summary = [];
+        $grandTotal = array_fill(0, 12, 0.0);
 
         foreach ($rows as $row) {
             $kode = $row->golongan_kode;
-            if (str_starts_with($kode, 'JUMLAH')) continue;
+            if (str_starts_with($kode, 'JUMLAH')) {
+                continue;
+            }
 
             $grup = $golonganMap[$kode] ?? null;
-            if (!$grup || $grup === 'TOTAL') continue;
+            if (! $grup || $grup === 'TOTAL') {
+                continue;
+            }
 
-            if (!isset($summary[$grup])) {
+            if (! isset($summary[$grup])) {
                 $summary[$grup] = array_fill(0, 12, 0.0);
             }
 
             $nilai = (float) ($row->nilai_jam ?? 0);
             $summary[$grup][$row->bulan - 1] += $nilai;
-            $grandTotal[$row->bulan - 1]     += $nilai;
+            $grandTotal[$row->bulan - 1] += $nilai;
         }
 
         $result = [];
         foreach ($summary as $grup => $perBulan) {
             $result[$grup] = [
-                'golongan'  => $grup,
-                'label'     => $labelMap[$grup] ?? $grup,
+                'golongan' => $grup,
+                'label' => $labelMap[$grup] ?? $grup,
                 'per_bulan' => $perBulan,
-                'total'     => array_sum($perBulan),
+                'total' => array_sum($perBulan),
             ];
         }
 
         $result['TOTAL'] = [
-            'golongan'  => 'TOTAL',
-            'label'     => 'Jumlah Total',
+            'golongan' => 'TOTAL',
+            'label' => 'Jumlah Total',
             'per_bulan' => $grandTotal,
-            'total'     => array_sum($grandTotal),
+            'total' => array_sum($grandTotal),
         ];
 
         return $result;
@@ -241,25 +246,27 @@ class RtFactJamNyalaService extends BaseService
             ->where('is_akumulasi', 0)
             ->get();
 
-        $target    = array_fill(0, 12, null);
+        $target = array_fill(0, 12, null);
         $realisasi = array_fill(0, 12, null);
-        $ids       = array_fill(0, 12, ['target' => null, 'realisasi' => null]);
+        $ids = array_fill(0, 12, ['target' => null, 'realisasi' => null]);
 
         foreach ($rows as $row) {
             $idx = $row->bulan - 1;
-            if ($idx < 0 || $idx > 11) continue;
+            if ($idx < 0 || $idx > 11) {
+                continue;
+            }
 
             if ($row->tipe === 'target') {
-                $target[$idx]        = $row->nilai_jam !== null ? (float) $row->nilai_jam : null;
+                $target[$idx] = $row->nilai_jam !== null ? (float) $row->nilai_jam : null;
                 $ids[$idx]['target'] = $row->id;
             } elseif ($row->tipe === 'realisasi') {
-                $realisasi[$idx]        = $row->nilai_jam !== null ? (float) $row->nilai_jam : null;
+                $realisasi[$idx] = $row->nilai_jam !== null ? (float) $row->nilai_jam : null;
                 $ids[$idx]['realisasi'] = $row->id;
             }
         }
 
         return compact('target', 'realisasi', 'ids') + [
-            'tahun'         => $tahun,
+            'tahun' => $tahun,
             'golongan_kode' => $golonganKode,
         ];
     }

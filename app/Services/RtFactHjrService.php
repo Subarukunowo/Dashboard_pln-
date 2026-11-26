@@ -2,16 +2,17 @@
 
 namespace App\Services;
 
-use App\Repositories\RtFactHjrRepository;
 use App\Models\RtFactPendapatan;
 use App\Models\RtFactPenjualan;
+use App\Repositories\RtFactHjrRepository;
 
 class RtFactHjrService extends BaseService
 {
-     public function __construct(RtFactHjrRepository $repository)
+    public function __construct(RtFactHjrRepository $repository)
     {
         parent::__construct($repository);
     }
+
     /**
      * Rata-rata HJR per bulan, dikelompokkan per tegangan (TR / TM).
      * Fallback ke tahun sebelumnya jika data tahun ini kosong.
@@ -21,20 +22,20 @@ class RtFactHjrService extends BaseService
         $model = $this->repository->getModel();
 
         // Fallback ke tahun sebelumnya jika kosong
-        $hasData      = $model->where('tahun', $tahun)->exists();
+        $hasData = $model->where('tahun', $tahun)->exists();
         $tahunEfektif = $hasData ? $tahun : $tahun - 1;
 
         $allData = $model->where('tahun', $tahunEfektif)->get();
 
-        $result = ['tahun_efektif' => $tahunEfektif, 'is_fallback' => !$hasData];
+        $result = ['tahun_efektif' => $tahunEfektif, 'is_fallback' => ! $hasData];
 
         foreach (['TR', 'TM'] as $tegangan) {
             $filtered = $allData->where('tegangan', $tegangan);
-            $monthly  = [];
+            $monthly = [];
 
             for ($m = 1; $m <= 12; $m++) {
                 $rows = $filtered->where('bulan', $m);
-                $avg  = $rows->isNotEmpty()
+                $avg = $rows->isNotEmpty()
                     ? round($rows->avg('nilai_rpkwh'), 2)
                     : null;
 
@@ -97,9 +98,9 @@ class RtFactHjrService extends BaseService
         }
 
         return [
-            'calculated'    => $calculated,
+            'calculated' => $calculated,
             'tahun_efektif' => $tahunEfektif,
-            'is_fallback'   => $tahunEfektif !== $tahun,
+            'is_fallback' => $tahunEfektif !== $tahun,
         ];
     }
 }

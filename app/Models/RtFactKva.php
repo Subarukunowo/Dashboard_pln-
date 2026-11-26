@@ -15,10 +15,10 @@ class RtFactKva extends Model
     ];
 
     protected $casts = [
-        'tahun'        => 'integer',
-        'bulan'        => 'integer',
-        'is_triwulan'  => 'boolean',
+        'tahun' => 'integer',
+        'bulan' => 'integer',
+        'is_triwulan' => 'boolean',
         'is_akumulasi' => 'boolean',
-        'nilai_kva'    => 'float',
+        'nilai_kva' => 'float',
     ];
 }

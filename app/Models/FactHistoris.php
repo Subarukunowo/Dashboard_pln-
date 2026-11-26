@@ -9,29 +9,46 @@ class FactHistoris extends Model
 {
     protected $table = 'fact_historis';
 
-protected $fillable = [
-    'tahun',
-    'bulan',
-    'is_triwulan',
-    'is_akumulasi',
-    'is_jumlah_tahunan',
-    'golongan_kode',
-    'metrik_kode',      // ✅ Pastikan ini ada!
-    'nilai',
-    'satuan',
-    'sumber',
-];
+    protected $fillable = [
+        'tahun',
+        'bulan',
+        'is_triwulan',
+        'is_akumulasi',
+        'is_jumlah_tahunan',
+        'golongan_kode',
+        'metrik_kode',      // ✅ Pastikan ini ada!
+        'nilai',
+        'satuan',
+        'sumber',
+    ];
+
     protected $casts = [
-        'nilai'    => 'decimal:6',
-        'tahun'    => 'integer',
-        'bulan'    => 'integer',
+        'nilai' => 'decimal:6',
+        'tahun' => 'integer',
+        'bulan' => 'integer',
         'triwulan' => 'integer',
     ];
 
-    public function scopeTahun($q, $tahun)   { return $q->where('tahun', $tahun); }
-    public function scopeJenis($q, $jenis)   { return $q->where('jenis_data', $jenis); }
-    public function scopeGolongan($q, $kode) { return $q->where('golongan_kode', $kode); }
-    public function scopeBulanan($q)         { return $q->where('tipe_nilai', 'bulanan'); }
+    public function scopeTahun($q, $tahun)
+    {
+        return $q->where('tahun', $tahun);
+    }
+
+    public function scopeJenis($q, $jenis)
+    {
+        return $q->where('jenis_data', $jenis);
+    }
+
+    public function scopeGolongan($q, $kode)
+    {
+        return $q->where('golongan_kode', $kode);
+    }
+
+    public function scopeBulanan($q)
+    {
+        return $q->where('tipe_nilai', 'bulanan');
+    }
+
     /**
      * Relasi ke DimMetrik
      */
@@ -55,6 +72,7 @@ protected $fillable = [
     {
         return $this->belongsTo(DimPeriode::class, 'tahun', 'tahun');
     }
+
     /**
      * Scope untuk filter metrik
      */

@@ -30,8 +30,8 @@ return new class extends Migration
             ->where('metrik_kode', 'KWH_JUAL')
             ->update([
                 'metrik_kode' => 'kwh_jual',
-                'satuan'      => 'KWH',
-                'updated_at'  => now(),
+                'satuan' => 'KWH',
+                'updated_at' => now(),
             ]);
         Log::info("fix_fact_historis: Bug1 KWH_JUAL→kwh_jual: {$fix1} rows");
 
@@ -42,8 +42,8 @@ return new class extends Migration
             ->where('metrik_kode', 'mwh_jual')
             ->update([
                 'metrik_kode' => 'kwh_jual',
-                'satuan'      => 'KWH',
-                'updated_at'  => now(),
+                'satuan' => 'KWH',
+                'updated_at' => now(),
             ]);
         Log::info("fix_fact_historis: Bug2 mwh_jual 2005→kwh_jual: {$fix2} rows");
 
@@ -54,7 +54,7 @@ return new class extends Migration
             ->whereBetween('tahun', [1997, 2004])
             ->where('metrik_kode', 'rupiah')
             ->update([
-                'nilai'      => DB::raw('nilai * 1000'),
+                'nilai' => DB::raw('nilai * 1000'),
                 'updated_at' => now(),
             ]);
         Log::info("fix_fact_historis: Bug3 rupiah 1997-2004 ×1000: {$fix3} rows");
@@ -64,16 +64,16 @@ return new class extends Migration
             ->where('bulan', 0)
             ->where('is_jumlah_tahunan', 1)
             ->update([
-                'bulan'      => 12,
+                'bulan' => 12,
                 'updated_at' => now(),
             ]);
         Log::info("fix_fact_historis: Bug4 bulan=0→12 is_jumlah_tahunan: {$fix4} rows");
 
-        Log::info("fix_fact_historis: SELESAI", [
-            'bug1_kwh_jual'    => $fix1,
-            'bug2_mwh_2005'    => $fix2,
-            'bug3_rupiah_x1000'=> $fix3,
-            'bug4_bulan_0'     => $fix4,
+        Log::info('fix_fact_historis: SELESAI', [
+            'bug1_kwh_jual' => $fix1,
+            'bug2_mwh_2005' => $fix2,
+            'bug3_rupiah_x1000' => $fix3,
+            'bug4_bulan_0' => $fix4,
         ]);
     }
 
@@ -87,6 +87,6 @@ return new class extends Migration
             ->update(['nilai' => DB::raw('nilai / 1000'), 'updated_at' => now()]);
 
         // Bug 4: Tidak bisa di-revert (tidak tahu mana yang asli 0 vs 12)
-        Log::warning("fix_fact_historis: Rollback hanya Bug3 (rupiah /1000). Bug1,2,4 tidak bisa di-revert.");
+        Log::warning('fix_fact_historis: Rollback hanya Bug3 (rupiah /1000). Bug1,2,4 tidak bisa di-revert.');
     }
 };

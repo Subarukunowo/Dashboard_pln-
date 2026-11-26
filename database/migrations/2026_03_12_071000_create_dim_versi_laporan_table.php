@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::create('dim_versi_laporan', function (Blueprint $table) {
-    $table->id('id_versi');
-    $table->string('nama_versi', 100); // Contoh: POJK-Non ISAK 112
-});
+        Schema::create('dim_versi_laporan', function (Blueprint $table) {
+            $table->id('id_versi');
+            $table->string('nama_versi', 100); // Contoh: POJK-Non ISAK 112
+        });
     }
 
     /**

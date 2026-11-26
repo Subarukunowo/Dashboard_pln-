@@ -12,12 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         // 1. Migrasi Dimensi Waktu
-Schema::create('dim_waktu', function (Blueprint $table) {
-    $table->id('id_waktu');
-    $table->integer('tahun');
-    $table->integer('bulan_angka'); // 1 - 12
-    $table->string('nama_bulan', 20); // Januari, Februari, dst
-});
+        Schema::create('dim_waktu', function (Blueprint $table) {
+            $table->id('id_waktu');
+            $table->integer('tahun');
+            $table->integer('bulan_angka'); // 1 - 12
+            $table->string('nama_bulan', 20); // Januari, Februari, dst
+        });
     }
 
     /**

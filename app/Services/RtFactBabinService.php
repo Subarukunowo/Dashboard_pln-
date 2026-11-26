@@ -7,10 +7,11 @@ use Illuminate\Support\Collection;
 
 class RtFactBabinService extends BaseService
 {
-     public function __construct(RtFactBabinRepository $repository)
+    public function __construct(RtFactBabinRepository $repository)
     {
         parent::__construct($repository);
     }
+
     // ── 1. CHART BULANAN: Target vs Realisasi per area ───────────────────────
     // Dipakai untuk chart bar/line bulanan dalam satu tahun
     public function getChartBulanan(int $tahun, string $area = 'interkoneksi', string $metrik = 'kwh'): array
@@ -22,67 +23,73 @@ class RtFactBabinService extends BaseService
             ->whereIn('tipe', ['target', 'realisasi'])
             ->get();
 
-        $target    = [];
+        $target = [];
         $realisasi = [];
-        $capaian   = []; // % realisasi vs target
+        $capaian = []; // % realisasi vs target
 
         for ($m = 1; $m <= 12; $m++) {
-            $rows   = $data->where('bulan', $m);
-            $tVal   = $this->getNilai($rows->firstWhere('tipe', 'target'), $metrik);
-            $rVal   = $this->getNilai($rows->firstWhere('tipe', 'realisasi'), $metrik);
+            $rows = $data->where('bulan', $m);
+            $tVal = $this->getNilai($rows->firstWhere('tipe', 'target'), $metrik);
+            $rVal = $this->getNilai($rows->firstWhere('tipe', 'realisasi'), $metrik);
 
-            $target[]    = $tVal;
+            $target[] = $tVal;
             $realisasi[] = $rVal;
-            $capaian[]   = ($tVal && $tVal > 0) ? round(($rVal / $tVal) * 100, 2) : null;
+            $capaian[] = ($tVal && $tVal > 0) ? round(($rVal / $tVal) * 100, 2) : null;
         }
 
         return [
-            'target'    => $target,
+            'target' => $target,
             'realisasi' => $realisasi,
-            'capaian'   => $capaian, // % pencapaian target
+            'capaian' => $capaian, // % pencapaian target
         ];
     }
 
     // ── 2. CHART AKUMULASI: Progress YTD target vs realisasi ─────────────────
- // ── 2. CHART AKUMULASI: Progress YTD target vs realisasi (dihitung, bukan input manual) ──
-public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', string $metrik = 'kwh'): array
-{
-    // Ambil data bulanan sebagai basis perhitungan cumsum
-    $bulanan = $this->getChartBulanan($tahun, $area, $metrik);
+    // ── 2. CHART AKUMULASI: Progress YTD target vs realisasi (dihitung, bukan input manual) ──
+    public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', string $metrik = 'kwh'): array
+    {
+        // Ambil data bulanan sebagai basis perhitungan cumsum
+        $bulanan = $this->getChartBulanan($tahun, $area, $metrik);
 
-    $target    = [];
-    $realisasi = [];
-    $gap       = [];
-    $capaian   = [];
+        $target = [];
+        $realisasi = [];
+        $gap = [];
+        $capaian = [];
 
-    $runTarget = 0;
-    $runReal   = 0;
-    $adaTarget = false;
-    $adaReal   = false;
+        $runTarget = 0;
+        $runReal = 0;
+        $adaTarget = false;
+        $adaReal = false;
 
-    for ($m = 0; $m < 12; $m++) {
-        $tVal = $bulanan['target'][$m];
-        $rVal = $bulanan['realisasi'][$m];
+        for ($m = 0; $m < 12; $m++) {
+            $tVal = $bulanan['target'][$m];
+            $rVal = $bulanan['realisasi'][$m];
 
-        if ($tVal !== null) { $runTarget += $tVal; $adaTarget = true; }
-        if ($rVal !== null) { $runReal   += $rVal; $adaReal   = true; }
+            if ($tVal !== null) {
+                $runTarget += $tVal;
+                $adaTarget = true;
+            }
+            if ($rVal !== null) {
+                $runReal += $rVal;
+                $adaReal = true;
+            }
 
-        $target[]    = $adaTarget ? round($runTarget, 2) : null;
-        $realisasi[] = $adaReal   ? round($runReal, 2)   : null;
+            $target[] = $adaTarget ? round($runTarget, 2) : null;
+            $realisasi[] = $adaReal ? round($runReal, 2) : null;
 
-        $gap[]     = ($target[$m] !== null && $realisasi[$m] !== null)
-            ? round($realisasi[$m] - $target[$m], 2) : null;
-        $capaian[] = ($target[$m] && $target[$m] > 0 && $realisasi[$m] !== null)
-            ? round(($realisasi[$m] / $target[$m]) * 100, 2) : null;
+            $gap[] = ($target[$m] !== null && $realisasi[$m] !== null)
+                ? round($realisasi[$m] - $target[$m], 2) : null;
+            $capaian[] = ($target[$m] && $target[$m] > 0 && $realisasi[$m] !== null)
+                ? round(($realisasi[$m] / $target[$m]) * 100, 2) : null;
+        }
+
+        return [
+            'target' => $target,
+            'realisasi' => $realisasi,
+            'gap' => $gap,
+            'capaian' => $capaian,
+        ];
     }
-
-    return [
-        'target'    => $target,
-        'realisasi' => $realisasi,
-        'gap'       => $gap,
-        'capaian'   => $capaian,
-    ];
-}
 
     // ── 3. CHART KEDUA AREA: Interkoneksi vs Sembulang dalam satu chart ──────
     public function getChartPerArea(int $tahun, string $metrik = 'kwh', string $tipe = 'realisasi'): array
@@ -94,8 +101,8 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
             ->get();
 
         $interkoneksi = [];
-        $sembulang    = [];
-        $total        = [];
+        $sembulang = [];
+        $total = [];
 
         for ($m = 1; $m <= 12; $m++) {
             $rows = $data->where('bulan', $m);
@@ -103,14 +110,14 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
             $sVal = $this->getNilai($rows->firstWhere('area', 'sembulang'), $metrik);
 
             $interkoneksi[] = $iVal;
-            $sembulang[]    = $sVal;
-            $total[]        = ($iVal !== null && $sVal !== null) ? round($iVal + $sVal, 2) : ($iVal ?? $sVal);
+            $sembulang[] = $sVal;
+            $total[] = ($iVal !== null && $sVal !== null) ? round($iVal + $sVal, 2) : ($iVal ?? $sVal);
         }
 
         return [
             'interkoneksi' => $interkoneksi,
-            'sembulang'    => $sembulang,
-            'total'        => $total,
+            'sembulang' => $sembulang,
+            'total' => $total,
         ];
     }
 
@@ -118,12 +125,12 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
     // Bandingkan realisasi tahun ini vs tahun lalu (bulan per bulan)
     public function getGrowthYoY(int $tahun, string $area = 'interkoneksi', string $metrik = 'kwh'): array
     {
-        $current  = $this->getMonthlyRealisasi($tahun,     $area, $metrik);
+        $current = $this->getMonthlyRealisasi($tahun, $area, $metrik);
         $previous = $this->getMonthlyRealisasi($tahun - 1, $area, $metrik);
 
         $growth = [];
         for ($i = 0; $i < 12; $i++) {
-            $cur  = $current[$i];
+            $cur = $current[$i];
             $prev = $previous[$i];
             $growth[] = ($prev !== null && $prev > 0 && $cur !== null)
                 ? round((($cur - $prev) / $prev) * 100, 2)
@@ -131,10 +138,10 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
         }
 
         return [
-            'tahun_ini'     => $current,
-            'tahun_lalu'    => $previous,
-            'growth_pct'    => $growth,
-            'tahun'         => $tahun,
+            'tahun_ini' => $current,
+            'tahun_lalu' => $previous,
+            'growth_pct' => $growth,
+            'tahun' => $tahun,
             'tahun_sebelum' => $tahun - 1,
         ];
     }
@@ -152,12 +159,12 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
             ->get();
 
         $grouped = $data->groupBy('tahun');
-        $labels  = [];
-        $values  = [];
+        $labels = [];
+        $values = [];
 
         foreach ($grouped as $tahun => $rows) {
             // Total tahunan (sum semua bulan)
-            $sum = $rows->sum(fn($r) => $this->getNilai($r, $metrik) ?? 0);
+            $sum = $rows->sum(fn ($r) => $this->getNilai($r, $metrik) ?? 0);
             $labels[] = (string) $tahun;
             $values[] = round($sum, 2);
         }
@@ -173,8 +180,8 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
         }
 
         return [
-            'labels'       => $labels,
-            'values'       => $values,
+            'labels' => $labels,
+            'values' => $values,
             'growth_antar' => $growthAntar,
         ];
     }
@@ -190,69 +197,70 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
             ->where('is_akumulasi', 0)
             ->get();
 
-        $target    = $data->firstWhere('tipe', 'target');
+        $target = $data->firstWhere('tipe', 'target');
         $realisasi = $data->firstWhere('tipe', 'realisasi');
 
-        $tKwh = (float) ($target?->nilai_kwh    ?? 0);
+        $tKwh = (float) ($target?->nilai_kwh ?? 0);
         $rKwh = (float) ($realisasi?->nilai_kwh ?? 0);
-        $tRp  = (float) ($target?->nilai_rp     ?? 0);
-        $rRp  = (float) ($realisasi?->nilai_rp  ?? 0);
+        $tRp = (float) ($target?->nilai_rp ?? 0);
+        $rRp = (float) ($realisasi?->nilai_rp ?? 0);
 
         return [
-            'area'          => $area,
-            'tahun'         => $tahun,
-            'bulan'         => $bulan,
-            'target_kwh'    => $tKwh,
+            'area' => $area,
+            'tahun' => $tahun,
+            'bulan' => $bulan,
+            'target_kwh' => $tKwh,
             'realisasi_kwh' => $rKwh,
-            'capaian_kwh'   => $tKwh > 0 ? round(($rKwh / $tKwh) * 100, 2) : null,
-            'delta_kwh'     => round($rKwh - $tKwh, 2),
-            'target_rp'     => $tRp,
-            'realisasi_rp'  => $rRp,
-            'capaian_rp'    => $tRp > 0 ? round(($rRp / $tRp) * 100, 2) : null,
-            'delta_rp'      => round($rRp - $tRp, 2),
+            'capaian_kwh' => $tKwh > 0 ? round(($rKwh / $tKwh) * 100, 2) : null,
+            'delta_kwh' => round($rKwh - $tKwh, 2),
+            'target_rp' => $tRp,
+            'realisasi_rp' => $rRp,
+            'capaian_rp' => $tRp > 0 ? round(($rRp / $tRp) * 100, 2) : null,
+            'delta_rp' => round($rRp - $tRp, 2),
         ];
     }
 
     // ── 7. ALL CHART DATA: Satu endpoint untuk semua kebutuhan chart ──────────
     // Dipanggil sekali oleh frontend, mengembalikan semua data sekaligus
-   public function getAllChartData(int $tahun, string $metrik = 'kwh'): array
-{
-    $tahunSekarang = (int) now()->year;
+    public function getAllChartData(int $tahun, string $metrik = 'kwh'): array
+    {
+        $tahunSekarang = (int) now()->year;
 
-    $hasData      = $this->repository->getModel()->newQuery()
-        ->where('tahun', $tahun)
-        ->where('tipe', 'realisasi')
-        ->where('is_akumulasi', 0)
-        ->exists();
-    $tahunEfektif = $hasData ? $tahun : $tahun - 1;
+        $hasData = $this->repository->getModel()->newQuery()
+            ->where('tahun', $tahun)
+            ->where('tipe', 'realisasi')
+            ->where('is_akumulasi', 0)
+            ->exists();
+        $tahunEfektif = $hasData ? $tahun : $tahun - 1;
 
-    return [
-        'bulanan' => [
-            'interkoneksi' => $this->getChartBulanan($tahunEfektif, 'interkoneksi', $metrik),
-            'sembulang'    => $this->getChartBulanan($tahunEfektif, 'sembulang',    $metrik),
-        ],
-        'akumulasi' => [
-            'interkoneksi' => $this->getChartAkumulasi($tahunEfektif, 'interkoneksi', $metrik),
-            'sembulang'    => $this->getChartAkumulasi($tahunEfektif, 'sembulang',    $metrik),
-        ],
-        'per_area'   => $this->getChartPerArea($tahunEfektif, $metrik),
-        'growth_yoy' => [
-            'interkoneksi' => $this->getGrowthYoY($tahunEfektif, 'interkoneksi', $metrik),
-            'sembulang'    => $this->getGrowthYoY($tahunEfektif, 'sembulang',    $metrik),
-        ],
-        'historis_yoy' => [
-            'interkoneksi' => $this->getHistorisPerTahun('interkoneksi', $metrik),
-            'sembulang'    => $this->getHistorisPerTahun('sembulang',    $metrik),
-        ],
-        'historis' => [
-            'interkoneksi' => $this->getTrendHistoris('interkoneksi', $metrik),
-            'sembulang'    => $this->getTrendHistoris('sembulang',    $metrik),
-        ],
-        'tahun_efektif'  => $tahunEfektif,
-        'tahun_sekarang' => $tahunSekarang,
-        'is_fallback'    => !$hasData,
-    ];
-}
+        return [
+            'bulanan' => [
+                'interkoneksi' => $this->getChartBulanan($tahunEfektif, 'interkoneksi', $metrik),
+                'sembulang' => $this->getChartBulanan($tahunEfektif, 'sembulang', $metrik),
+            ],
+            'akumulasi' => [
+                'interkoneksi' => $this->getChartAkumulasi($tahunEfektif, 'interkoneksi', $metrik),
+                'sembulang' => $this->getChartAkumulasi($tahunEfektif, 'sembulang', $metrik),
+            ],
+            'per_area' => $this->getChartPerArea($tahunEfektif, $metrik),
+            'growth_yoy' => [
+                'interkoneksi' => $this->getGrowthYoY($tahunEfektif, 'interkoneksi', $metrik),
+                'sembulang' => $this->getGrowthYoY($tahunEfektif, 'sembulang', $metrik),
+            ],
+            'historis_yoy' => [
+                'interkoneksi' => $this->getHistorisPerTahun('interkoneksi', $metrik),
+                'sembulang' => $this->getHistorisPerTahun('sembulang', $metrik),
+            ],
+            'historis' => [
+                'interkoneksi' => $this->getTrendHistoris('interkoneksi', $metrik),
+                'sembulang' => $this->getTrendHistoris('sembulang', $metrik),
+            ],
+            'tahun_efektif' => $tahunEfektif,
+            'tahun_sekarang' => $tahunSekarang,
+            'is_fallback' => ! $hasData,
+        ];
+    }
+
     // ── 8. HISTORIS PER TAHUN: Data tahunan + growth vs tahun sebelumnya ─────
     public function getHistorisPerTahun(string $area = 'interkoneksi', string $metrik = 'kwh'): array
     {
@@ -266,22 +274,22 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
             ->groupBy('tahun');
 
         $tahunList = $data->keys()->toArray(); // [2018, 2019, ..., 2025]
-        $result    = [];
+        $result = [];
 
         foreach ($tahunList as $tahun) {
-            $monthly   = $this->buildMonthlyValues($data[$tahun], $metrik);
+            $monthly = $this->buildMonthlyValues($data[$tahun], $metrik);
             $prevTahun = $tahun - 1;
-            $prevData  = $data[$prevTahun] ?? null;
+            $prevData = $data[$prevTahun] ?? null;
 
-            $growthBulan   = $this->buildGrowthBulanan($monthly, $prevData, $metrik);
-            $totalTahun    = array_sum(array_filter($monthly, fn($v) => $v !== null));
-            $prevTotal     = $prevData ? $prevData->sum(fn($r) => $this->getNilai($r, $metrik) ?? 0) : null;
+            $growthBulan = $this->buildGrowthBulanan($monthly, $prevData, $metrik);
+            $totalTahun = array_sum(array_filter($monthly, fn ($v) => $v !== null));
+            $prevTotal = $prevData ? $prevData->sum(fn ($r) => $this->getNilai($r, $metrik) ?? 0) : null;
             $growthTahunan = $this->calcGrowthPct($totalTahun, $prevTotal);
 
             $result[] = [
-                'tahun'          => $tahun,
-                'bulanan'        => $monthly,
-                'total'          => round($totalTahun, 2),
+                'tahun' => $tahun,
+                'bulanan' => $monthly,
+                'total' => round($totalTahun, 2),
                 'growth_bulanan' => $growthBulan,
                 'growth_tahunan' => $growthTahunan,
             ];
@@ -294,12 +302,13 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
 
     private function getNilai($row, string $metrik): ?float
     {
-        if (!$row) {
+        if (! $row) {
             return null;
         }
+
         return match ($metrik) {
             'kwh' => (float) $row->nilai_kwh,
-            'rp'  => (float) $row->nilai_rp,
+            'rp' => (float) $row->nilai_rp,
             default => null,
         };
     }
@@ -318,6 +327,7 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
         for ($m = 1; $m <= 12; $m++) {
             $result[] = isset($data[$m]) ? $this->getNilai($data[$m], $metrik) : null;
         }
+
         return $result;
     }
 
@@ -328,9 +338,10 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
     {
         $monthly = [];
         for ($m = 1; $m <= 12; $m++) {
-            $row       = $yearData->firstWhere('bulan', $m);
+            $row = $yearData->firstWhere('bulan', $m);
             $monthly[] = $row ? $this->getNilai($row, $metrik) : null;
         }
+
         return $monthly;
     }
 
@@ -340,17 +351,18 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
      */
     private function buildGrowthBulanan(array $monthly, ?Collection $prevYearData, string $metrik): array
     {
-        if (!$prevYearData) {
+        if (! $prevYearData) {
             return array_fill(0, 12, null);
         }
 
         $growth = [];
         for ($m = 1; $m <= 12; $m++) {
-            $cur     = $monthly[$m - 1];
+            $cur = $monthly[$m - 1];
             $prevRow = $prevYearData->firstWhere('bulan', $m);
             $prevVal = $prevRow ? $this->getNilai($prevRow, $metrik) : null;
             $growth[] = $this->calcGrowthPct($cur, $prevVal);
         }
+
         return $growth;
     }
 
@@ -362,6 +374,7 @@ public function getChartAkumulasi(int $tahun, string $area = 'interkoneksi', str
         if ($cur === null || $prev === null || $prev <= 0) {
             return null;
         }
+
         return round((($cur - $prev) / $prev) * 100, 2);
     }
 }

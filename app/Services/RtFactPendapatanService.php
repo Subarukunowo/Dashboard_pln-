@@ -25,14 +25,14 @@ class RtFactPendapatanService extends BaseService
         // Catatan: is_akumulasi tidak lagi difilter di sini karena akumulasi
         // sekarang selalu dihitung (cumsum) dari data bulanan, bukan diquery manual.
         $allData = $this->repository->all([
-            'tahun'       => [$tahun, $tahunLalu],
+            'tahun' => [$tahun, $tahunLalu],
             'is_triwulan' => 0,
             'is_akumulasi' => 0,
         ]);
 
         // Fallback: kalau tahun yang diminta benar-benar kosong di kedua tahun, jangan diam-diam
         // ganti tahun (itu sumber bug sebelumnya) — cukup laporkan lewat flag ke frontend.
-        $hasIni  = $allData->where('tahun', $tahun)->isNotEmpty();
+        $hasIni = $allData->where('tahun', $tahun)->isNotEmpty();
         $hasLalu = $allData->where('tahun', $tahunLalu)->isNotEmpty();
 
         $dimSubs = DB::table('rt_dim_sub_golongan')
@@ -41,38 +41,60 @@ class RtFactPendapatanService extends BaseService
             ->get()
             ->keyBy('kode');
 
-        // ---------- Section: daftar sub-golongan (dipakai modul Pendapatan Batam / detail) ----------
-        $bulanan = fn ($tahunX, $tipe) => $allData
-            ->where('tahun', $tahunX)->where('tipe', $tipe)
+        [$tarif, $data] = $this->buildSubGolonganData($allData, $dimSubs, $tahun);
+        $realisasiBulanan = $this->buildRealisasiBulanan($allData, $tahun);
+        $golonganData = $this->buildGolonganData($allData, $tahun, $tahunLalu);
+        $total = $this->buildTotalComparison($allData, $tahun, $tahunLalu);
+
+        return [
+            'tahun' => $tahun,
+            'tahunLalu' => $tahunLalu,
+            'hasDataTahunIni' => $hasIni,
+            'hasDataTahunLalu' => $hasLalu,
+            'tarif' => $tarif,
+            'data' => $data,
+            'realisasiBulanan' => $realisasiBulanan,
+            'golongan' => $golonganData,
+            'total' => $total,
+        ];
+    }
+
+    private function buildSubGolonganData($allData, $dimSubs, int $tahun): array
+    {
+        $bulanan = fn ($tipe) => $allData
+            ->where('tahun', $tahun)->where('tipe', $tipe)
             ->groupBy('sub_golongan_kode');
 
-        $bulTargetIni    = $bulanan($tahun, 'target');
-        $bulRealisasiIni = $bulanan($tahun, 'realisasi');
+        $bulTargetIni = $bulanan('target');
+        $bulRealisasiIni = $bulanan('realisasi');
 
         $allKodes = $dimSubs->keys()
             ->merge($bulTargetIni->keys()->merge($bulRealisasiIni->keys())->unique()->values())
             ->unique()->values();
 
         $tarif = [];
-        $data  = [];
+        $data = [];
 
         foreach ($allKodes as $kode) {
             $tarif[] = $kode;
-
-            $rencanaMonthly   = $this->toMonthly($bulTargetIni[$kode]    ?? collect());
+            $rencanaMonthly = $this->toMonthly($bulTargetIni[$kode] ?? collect());
             $realisasiMonthly = $this->toMonthly($bulRealisasiIni[$kode] ?? collect());
 
             $data[$kode] = [
-                'nama'          => $dimSubs[$kode]->nama          ?? $kode,
+                'nama' => $dimSubs[$kode]->nama ?? $kode,
                 'golongan_kode' => $dimSubs[$kode]->golongan_kode ?? 'TOTAL',
-                'rencana'       => $rencanaMonthly,
-                'realisasi'     => $realisasiMonthly,
-                'rencanaAkum'   => $this->toCumulative($rencanaMonthly),
+                'rencana' => $rencanaMonthly,
+                'realisasi' => $realisasiMonthly,
+                'rencanaAkum' => $this->toCumulative($rencanaMonthly),
                 'realisasiAkum' => $this->toCumulative($realisasiMonthly),
             ];
         }
 
-        // ---------- Section 2: Realisasi bulanan TOTAL (JUMLAH) — tahun yang dipilih ----------
+        return [$tarif, $data];
+    }
+
+    private function buildRealisasiBulanan($allData, int $tahun): array
+    {
         $realisasiBulanan = [];
         for ($m = 1; $m <= 12; $m++) {
             $tRow = $allData->where('tahun', $tahun)
@@ -84,87 +106,82 @@ class RtFactPendapatanService extends BaseService
             $r = (float) ($rRow?->nilai_rp ?? 0);
 
             $realisasiBulanan[] = [
-                'bulan'      => $m,
-                'target'     => $t,
-                'realisasi'  => $r,
-                'delta'      => $r - $t,
+                'bulan' => $m,
+                'target' => $t,
+                'realisasi' => $r,
+                'delta' => $r - $t,
                 'pencapaian' => $t > 0 ? $r / $t : 0,
             ];
         }
 
-        // ---------- Section 1: Pie per golongan besar (S,R,B,I,P,M) ----------
-        // Dibuat lengkap 4 series per golongan: target/realisasi × bulanan/akumulasi,
-        // untuk tahun ini DAN tahun lalu, supaya kombinasi filter (tahun × view) apa pun tetap valid.
-        // Akumulasi = cumsum dari series bulanan, tidak lagi diquery dari is_akumulasi=1.
-        $golList  = ['S', 'R', 'B', 'I', 'P', 'M'];
+        return $realisasiBulanan;
+    }
+
+    private function buildGolonganData($allData, int $tahun, int $tahunLalu): array
+    {
         $golLabel = [
             'S' => 'Sosial', 'R' => 'Rumah Tangga', 'B' => 'Bisnis',
             'I' => 'Industri', 'P' => 'Publik', 'M' => 'Multiguna',
         ];
         $golonganData = [];
 
-        foreach ($golList as $gol) {
-            $jumlahKode = 'JUMLAH-' . $gol;
-
-            $seriesFor = function (int $tahunX, string $tipe) use ($allData, $gol, $jumlahKode) {
-                $rows = $allData->where('tahun', $tahunX)
-                    ->where('golongan_kode', $gol)->where('tipe', $tipe)
-                    ->where('sub_golongan_kode', $jumlahKode);
-                return $this->toMonthly($rows);
-            };
-
-            $targetIniBul      = $seriesFor($tahun,     'target');
-            $realisasiIniBul   = $seriesFor($tahun,     'realisasi');
-            $targetLaluBul     = $seriesFor($tahunLalu, 'target');
-            $realisasiLaluBul  = $seriesFor($tahunLalu, 'realisasi');
+        foreach ($golLabel as $gol => $nama) {
+            $targetIniBul = $this->golSeriesFor($allData, $tahun, $gol, 'target');
+            $realisasiIniBul = $this->golSeriesFor($allData, $tahun, $gol, 'realisasi');
+            $targetLaluBul = $this->golSeriesFor($allData, $tahunLalu, $gol, 'target');
+            $realisasiLaluBul = $this->golSeriesFor($allData, $tahunLalu, $gol, 'realisasi');
 
             $golonganData[] = [
-                'kode'               => $gol,
-                'nama'               => $golLabel[$gol],
-                'targetIniBul'       => $targetIniBul,
-                'targetIniAkum'      => $this->toCumulative($targetIniBul),
-                'realisasiIniBul'    => $realisasiIniBul,
-                'realisasiIniAkum'   => $this->toCumulative($realisasiIniBul),
-                'targetLaluBul'      => $targetLaluBul,
-                'targetLaluAkum'     => $this->toCumulative($targetLaluBul),
-                'realisasiLaluBul'   => $realisasiLaluBul,
-                'realisasiLaluAkum'  => $this->toCumulative($realisasiLaluBul),
+                'kode' => $gol,
+                'nama' => $nama,
+                'targetIniBul' => $targetIniBul,
+                'targetIniAkum' => $this->toCumulative($targetIniBul),
+                'realisasiIniBul' => $realisasiIniBul,
+                'realisasiIniAkum' => $this->toCumulative($realisasiIniBul),
+                'targetLaluBul' => $targetLaluBul,
+                'targetLaluAkum' => $this->toCumulative($targetLaluBul),
+                'realisasiLaluBul' => $realisasiLaluBul,
+                'realisasiLaluAkum' => $this->toCumulative($realisasiLaluBul),
             ];
         }
 
-        // ---------- Section 3: Total TOTAL/JUMLAH — tahun lalu vs tahun ini, per bulan ----------
+        return $golonganData;
+    }
+
+    private function buildTotalComparison($allData, int $tahun, int $tahunLalu): array
+    {
         $total = [];
         for ($m = 1; $m <= 12; $m++) {
             $find = fn ($tahunX, $tipe) => $allData->where('tahun', $tahunX)
                 ->where('tipe', $tipe)->where('sub_golongan_kode', 'JUMLAH')->where('bulan', $m)->first();
 
-            $targetLalu    = (float) ($find($tahunLalu, 'target')?->nilai_rp    ?? 0);
+            $targetLalu = (float) ($find($tahunLalu, 'target')?->nilai_rp ?? 0);
             $realisasiLalu = (float) ($find($tahunLalu, 'realisasi')?->nilai_rp ?? 0);
-            $targetIni     = (float) ($find($tahun,     'target')?->nilai_rp    ?? 0);
-            $realisasiIni  = (float) ($find($tahun,     'realisasi')?->nilai_rp ?? 0);
+            $targetIni = (float) ($find($tahun, 'target')?->nilai_rp ?? 0);
+            $realisasiIni = (float) ($find($tahun, 'realisasi')?->nilai_rp ?? 0);
 
             $total[] = [
-                'bulan'         => $m,
-                'targetLalu'    => $targetLalu,
+                'bulan' => $m,
+                'targetLalu' => $targetLalu,
                 'realisasiLalu' => $realisasiLalu,
-                'targetIni'     => $targetIni,
-                'realisasiIni'  => $realisasiIni,
-                'deltaKwh'      => $realisasiIni - $targetIni,
-                'deltaPct'      => $targetIni > 0 ? $realisasiIni / $targetIni : 1,
+                'targetIni' => $targetIni,
+                'realisasiIni' => $realisasiIni,
+                'deltaKwh' => $realisasiIni - $targetIni,
+                'deltaPct' => $targetIni > 0 ? $realisasiIni / $targetIni : 1,
             ];
         }
 
-        return [
-            'tahun'            => $tahun,
-            'tahunLalu'        => $tahunLalu,
-            'hasDataTahunIni'  => $hasIni,
-            'hasDataTahunLalu' => $hasLalu,
-            'tarif'            => $tarif,
-            'data'             => $data,
-            'realisasiBulanan' => $realisasiBulanan,
-            'golongan'         => $golonganData,
-            'total'            => $total,
-        ];
+        return $total;
+    }
+
+    private function golSeriesFor($allData, int $tahunX, string $gol, string $tipe): array
+    {
+        $rows = $allData->where('tahun', $tahunX)
+            ->where('golongan_kode', $gol)
+            ->where('tipe', $tipe)
+            ->where('sub_golongan_kode', 'JUMLAH-'.$gol);
+
+        return $this->toMonthly($rows);
     }
 
     private function toMonthly($rows): array
@@ -173,6 +190,7 @@ class RtFactPendapatanService extends BaseService
         foreach ($rows as $row) {
             $result[$row->bulan - 1] = (float) $row->nilai_rp;
         }
+
         return $result;
     }
 

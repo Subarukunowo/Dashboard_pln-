@@ -24,13 +24,13 @@ class RtFactPenjualan extends Model
     ];
 
     protected $casts = [
-        'tahun'          => 'integer',
-        'bulan'          => 'integer',
-        'is_triwulan'    => 'boolean',
-        'is_akumulasi'   => 'boolean',
-        'nilai_kwh'      => 'decimal:6',
+        'tahun' => 'integer',
+        'bulan' => 'integer',
+        'is_triwulan' => 'boolean',
+        'is_akumulasi' => 'boolean',
+        'nilai_kwh' => 'decimal:6',
         'nilai_kwh_lalu' => 'decimal:6',
         'pct_pencapaian' => 'decimal:6',
-        'growth_yoy'     => 'decimal:6',
+        'growth_yoy' => 'decimal:6',
     ];
 }

@@ -20,13 +20,13 @@ class FactBppSeeder extends Seeder
         // 2. Loop untuk memproses data
         foreach ($dataBpp as $namaBpp => $nilaiBulanan) {
             $idJenis = DB::table('dim_jenis_bpp')->where('nama_bpp', $namaBpp)->value('id_jenis_bpp');
-            
+
             foreach ($nilaiBulanan as $index => $nilai) {
                 DB::table('fact_bpp')->updateOrInsert(
                     [
-                        'id_waktu'     => $index + 1, // ID bulan 1-12
+                        'id_waktu' => $index + 1, // ID bulan 1-12
                         'id_jenis_bpp' => $idJenis,
-                        'id_versi'     => 1 // Asumsi ID 1 untuk POJK-Non ISAK
+                        'id_versi' => 1, // Asumsi ID 1 untuk POJK-Non ISAK
                     ],
                     ['nilai_bpp' => $nilai]
                 );

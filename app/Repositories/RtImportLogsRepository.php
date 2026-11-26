@@ -1,44 +1,33 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Repositories;
 
-use App\Http\Requests\ImportLogs\StoreRtImportLogsRequest;
-use App\Services\RtImportLogsService;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use App\Models\RtImportLogs;
+use Illuminate\Pagination\LengthAwarePaginator;
 
-class RtImportLogsController extends BaseApiController
+class RtImportLogsRepository extends BaseRepository
 {
-    public function __construct(private readonly RtImportLogsService $service) {}
-
-    public function index(Request $request): JsonResponse
+    public function __construct(RtImportLogs $model)
     {
-        $filters = $request->only(['tahun', 'bulan', 'user_id', 'sheet_name', 'search']);
-        $data    = $this->service->getPaginatedWithUser($filters);
-
-        return $this->success($data);
+        parent::__construct($model);
     }
 
-    public function show(int $id): JsonResponse
+    public function allWithUser(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        $record = $this->service->findById($id);
-
-        return $record
-            ? $this->success($record)
-            : $this->notFound();
+        return $this->model->newQuery()
+            ->with('user:id,name,email')
+            ->when(! empty($filters), fn ($q) => $this->applyFilters($q, $filters))
+            ->latest()
+            ->paginate($perPage);
     }
 
-    public function store(StoreRtImportLogsRequest $request): JsonResponse
+    protected function applyFilters($query, array $filters)
     {
-        $record = $this->service->create($request->validated());
-
-        return $this->created($record);
-    }
-
-    public function destroy(int $id): JsonResponse
-    {
-        $this->service->delete($id);
-
-        return $this->noContent();
+        return $query
+            ->when(isset($filters['tahun']), fn ($q) => $q->where('tahun', $filters['tahun']))
+            ->when(isset($filters['bulan']), fn ($q) => $q->where('bulan', $filters['bulan']))
+            ->when(isset($filters['user_id']), fn ($q) => $q->where('user_id', $filters['user_id']))
+            ->when(isset($filters['sheet_name']), fn ($q) => $q->where('sheet_name', $filters['sheet_name']))
+            ->when(! empty($filters['search']), fn ($q) => $q->where('filename', 'like', '%'.$filters['search'].'%'));
     }
 }

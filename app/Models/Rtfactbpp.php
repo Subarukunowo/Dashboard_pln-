@@ -18,8 +18,8 @@ class RtFactBpp extends Model
     ];
 
     protected $casts = [
-        'tahun'       => 'integer',
-        'bulan'       => 'integer',
+        'tahun' => 'integer',
+        'bulan' => 'integer',
         'nilai_rpkwh' => 'decimal:6',
     ];
 }
