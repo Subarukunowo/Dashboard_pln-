@@ -2,11 +2,12 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Cache\RateLimiting\Limit;
 use App\Repositories\Contracts\StatsRepositoryInterface;
 use App\Repositories\StatsRepository;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Response;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -15,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(StatsRepositoryInterface::class, fn ($app) => new StatsRepository());
+        $this->app->bind(StatsRepositoryInterface::class, fn ($app) => new StatsRepository);
     }
 
     /**
@@ -23,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \Illuminate\Support\Facades\Response::macro('jsonFloat', function($data) {
+        Response::macro('jsonFloat', function ($data) {
             return response()->json($data, 200, [], JSON_PRESERVE_ZERO_FRACTION);
         });
 

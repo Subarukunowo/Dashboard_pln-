@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Middleware\AdminOnly;
+use App\Http\Middleware\InternalApiOnly;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\TwoFactor;
 use Illuminate\Foundation\Application;
-use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -14,25 +18,18 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
 
         $middleware->web(append: [
-            \App\Http\Middleware\SetLocale::class,
-            \App\Http\Middleware\SecurityHeaders::class,
+            SetLocale::class,
+            SecurityHeaders::class,
         ]);
 
-        // Wajib agar Sanctum mengautentikasi request API via session/cookie.
-        // statefulApi() saja tidak cukup — middleware ini butuh StartSession,
-        // EncryptCookies, dan VerifyCsrfToken juga berjalan di grup "api"
-        // supaya cookie session benar-benar terbaca jadi session aktif.
+        // statefulApi() sudah menangani EncryptCookies, AddQueuedCookiesToResponse,
+        // StartSession, dan CSRF secara otomatis untuk request API dari frontend.
         $middleware->statefulApi();
 
-        $middleware->api(prepend: [
-            \Illuminate\Cookie\Middleware\EncryptCookies::class,
-            \Illuminate\Session\Middleware\StartSession::class,
-        ]);
-
         $middleware->alias([
-            '2fa'          => \App\Http\Middleware\TwoFactor::class,
-            'admin'        => \App\Http\Middleware\AdminOnly::class,
-            'internal.api' => \App\Http\Middleware\InternalApiOnly::class,
+            '2fa' => TwoFactor::class,
+            'admin' => AdminOnly::class,
+            'internal.api' => InternalApiOnly::class,
         ]);
     })
     ->withExceptions(function (): void {

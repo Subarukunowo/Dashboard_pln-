@@ -12,12 +12,12 @@ class ActivityLogger
     {
         $req = $request ?? request();
         ActivityLog::create([
-            'user_id'     => Auth::id(),
-            'action'      => $action,
+            'user_id' => Auth::id(),
+            'action' => $action,
             'description' => $description,
-            'ip_address'  => $req->ip(),
-            'user_agent'  => $req->userAgent(),
-            'metadata'    => $metadata,
+            'ip_address' => $req->ip(),
+            'user_agent' => $req->userAgent(),
+            'metadata' => $metadata,
         ]);
     }
 }

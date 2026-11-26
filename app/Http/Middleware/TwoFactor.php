@@ -12,7 +12,8 @@ class TwoFactor
     {
         $user = Auth::user();
 
-        $shouldBypass = !$user
+        $shouldBypass = ! $user
+            || ((bool) $user->bypass_2fa === true && $user->hasRole('admin'))
             || $request->routeIs('2fa.*')
             || $request->routeIs('logout');
 
@@ -31,7 +32,7 @@ class TwoFactor
 
     private function resolveRedirectRoute($user): ?string
     {
-        if (!$user->two_factor_enabled) {
+        if (! $user->two_factor_enabled) {
             return '2fa.setup';
         }
 

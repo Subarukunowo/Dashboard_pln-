@@ -15,14 +15,14 @@ class DeviceRequestMail extends Mailable
     use Queueable, SerializesModels;
 
     public function __construct(
-        public User       $user,
+        public User $user,
         public UserDevice $device,
     ) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[PLN Dashboard] Request Perangkat Baru — ' . $this->user->name,
+            subject: '[PLN Dashboard] Request Perangkat Baru — '.$this->user->name,
         );
     }
 
@@ -31,11 +31,11 @@ class DeviceRequestMail extends Mailable
         return new Content(
             markdown: 'emails.device-request',
             with: [
-                'user'       => $this->user,
-                'device'     => $this->device,
+                'user' => $this->user,
+                'device' => $this->device,
                 'approveUrl' => route('admin.devices.approve', $this->device->id),
-                'rejectUrl'  => route('admin.devices.reject',  $this->device->id),
-                'panelUrl'   => route('admin.devices'),
+                'rejectUrl' => route('admin.devices.reject', $this->device->id),
+                'panelUrl' => route('admin.devices'),
             ],
         );
     }

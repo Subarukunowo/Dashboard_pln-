@@ -17,23 +17,30 @@ class StatsController extends Controller
         protected StatsService $service
     ) {}
 
-// sementara di StatsController@show, tambah try-catch
-public function show(string $section, StatsRequest $request)
-{
-    if (!in_array($section, self::VALID_SECTIONS, true)) {
-        return response()->json(['message' => 'Section tidak ditemukan.'], 404);
+    public function index()
+    {
+        return view('user.stats');
     }
 
-    try {
-        $data = $this->service->getStats(
-            $section,
-            $request->tahun(),
-            $request->bulan()
-        );
-        return response()->json($data);
-    } catch (\Throwable $e) {
-        \Log::error('Stats error: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
-        return response()->json(['error' => $e->getMessage()], 500);
+    // sementara di StatsController@show, tambah try-catch
+    public function show(string $section, StatsRequest $request)
+    {
+        if (! in_array($section, self::VALID_SECTIONS, true)) {
+            return response()->json(['message' => 'Section tidak ditemukan.'], 404);
+        }
+
+        try {
+            $data = $this->service->getStats(
+                $section,
+                $request->tahun(),
+                $request->bulan()
+            );
+
+            return response()->json($data);
+        } catch (\Throwable $e) {
+            \Log::error('Stats error: '.$e->getMessage(), ['trace' => $e->getTraceAsString()]);
+
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
-}
 }

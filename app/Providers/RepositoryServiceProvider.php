@@ -13,6 +13,7 @@ use App\Repositories\RtFactPelangganRepository;
 use App\Repositories\RtFactPendapatanRepository;
 use App\Repositories\RtFactPenjualanRepository;
 use App\Repositories\RtFactRpkwhRepository;
+use App\Repositories\RtImportLogsRepository;
 use App\Services\RtDimSubGolonganService;
 use App\Services\RtFactBabinService;
 use App\Services\RtFactBppService;
@@ -47,12 +48,9 @@ class RepositoryServiceProvider extends ServiceProvider
             [RtFactPendapatanRepository::class, RtFactPendapatanService::class],
             [RtFactPenjualanRepository::class,  RtFactPenjualanService::class],
             [RtFactRpkwhRepository::class,      RtFactRpkwhService::class],
-            // RtImportLogsRepository tidak dibuat karena belum ada kebutuhan untuk mengakses repository ini secara langsung, cukup melalui service-nya saja.
-            [null,                              RtImportLogsService::class],
+            [RtImportLogsRepository::class,     RtImportLogsService::class],
         ] as [$repo, $service]) {
-            if ($repo !== null) {
-                $this->app->bind($repo);
-            }
+            $this->app->bind($repo);
             $this->app->bind($service);
         }
     }

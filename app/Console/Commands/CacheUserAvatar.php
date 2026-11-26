@@ -1,14 +1,16 @@
 <?php
+
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\User;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 class CacheUserAvatar extends Command
 {
     protected $signature = 'avatars:cache';
+
     protected $description = 'Download and cache user avatars locally';
 
     public function handle()
@@ -19,15 +21,15 @@ class CacheUserAvatar extends Command
                 foreach ($users as $user) {
                     try {
                         $response = Http::timeout(10)->get($user->avatar);
-                        
+
                         if ($response->successful()) {
-                            $filename = 'avatars/' . $user->id . '_' . time() . '.jpg';
+                            $filename = 'avatars/'.$user->id.'_'.time().'.jpg';
                             Storage::disk('public')->put($filename, $response->body());
-                            
+
                             $user->update([
-                                'avatar' => Storage::url($filename)
+                                'avatar' => Storage::url($filename),
                             ]);
-                            
+
                             $this->info("Cached avatar for user {$user->id}");
                         }
                     } catch (\Exception $e) {
@@ -35,7 +37,7 @@ class CacheUserAvatar extends Command
                     }
                 }
             });
-            
+
         return 0;
     }
 }

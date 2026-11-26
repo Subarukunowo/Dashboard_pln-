@@ -15,10 +15,10 @@ class UpdateRtDimSubGolonganRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'kode'          => ['sometimes', 'string', 'max:20', Rule::unique('rt_dim_sub_golongan', 'kode')->ignore($this->route('kode'), 'kode')],
-            'nama'          => ['sometimes', 'string', 'max:100'],
+            'kode' => ['sometimes', 'string', 'max:20', Rule::unique('rt_dim_sub_golongan', 'kode')->ignore($this->route('kode'), 'kode')],
+            'nama' => ['sometimes', 'string', 'max:100'],
             'golongan_kode' => ['sometimes', 'string', 'max:20'],
-            'urutan'        => ['nullable', 'integer', 'min:0'],
+            'urutan' => ['nullable', 'integer', 'min:0'],
         ];
     }
 }

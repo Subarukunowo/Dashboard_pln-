@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ActivityLogger;
 use App\Mail\DeviceRequestMail;
 use App\Models\User;
 use App\Models\UserDevice;
-use App\Helpers\ActivityLogger;
 use hisorange\BrowserDetect\Parser as Browser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,6 +23,7 @@ class AuthController extends Controller
     {
         /** @var AbstractProvider $driver */
         $driver = Socialite::driver('google');
+
         return $driver->stateless()->redirect();
     }
 
@@ -40,8 +41,9 @@ class AuthController extends Controller
         } catch (\Exception $e) {
             Log::error('Google Auth Error', [
                 'message' => $e->getMessage(),
-                'line'    => $e->getLine(),
+                'line' => $e->getLine(),
             ]);
+
             return redirect()->route('login')->with('error', 'Terjadi kesalahan sistem saat login.');
         }
     }
@@ -52,11 +54,11 @@ class AuthController extends Controller
     private function processGoogleCallback(Request $request)
     {
         /** @var AbstractProvider $driver */
-        $driver     = Socialite::driver('google');
+        $driver = Socialite::driver('google');
         $googleUser = $driver->stateless()->user();
-        $user       = $this->findOrCreateUser($googleUser);
+        $user = $this->findOrCreateUser($googleUser);
 
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             return $this->abortLogin('Akun Anda dinonaktifkan oleh admin.');
         }
 
@@ -65,6 +67,7 @@ class AuthController extends Controller
 
         if ($user->hasRole('admin')) {
             ActivityLogger::log('login', 'Admin login via Google', ['email' => $user->email], $request);
+
             return $this->redirectAfterLogin($user);
         }
 
@@ -76,7 +79,7 @@ class AuthController extends Controller
      */
     private function isRateLimited(Request $request): bool
     {
-        $ipKey    = 'oauth_cb_' . hash('sha256', $request->ip());
+        $ipKey = 'oauth_cb_'.hash('sha256', $request->ip());
         $attempts = cache()->get($ipKey, 0);
 
         if ($attempts >= 20) {
@@ -84,6 +87,7 @@ class AuthController extends Controller
         }
 
         cache()->put($ipKey, $attempts + 1, now()->addMinutes(10));
+
         return false;
     }
 
@@ -92,7 +96,7 @@ class AuthController extends Controller
      */
     private function clearRateLimit(Request $request): void
     {
-        cache()->forget('oauth_cb_' . hash('sha256', $request->ip()));
+        cache()->forget('oauth_cb_'.hash('sha256', $request->ip()));
     }
 
     /**
@@ -105,17 +109,18 @@ class AuthController extends Controller
         if ($user) {
             $user->update([
                 'google_id' => $googleUser->getId(),
-                'avatar'    => $googleUser->avatar_original ?? $googleUser->getAvatar(),
+                'avatar' => $googleUser->avatar_original ?? $googleUser->getAvatar(),
             ]);
+
             return $user;
         }
 
         return User::create([
             'google_id' => $googleUser->getId(),
-            'name'      => $googleUser->getName(),
-            'email'     => $googleUser->getEmail(),
-            'avatar'    => $googleUser->avatar_original ?? $googleUser->getAvatar(),
-            'password'  => bcrypt(str()->random(24)),
+            'name' => $googleUser->getName(),
+            'email' => $googleUser->getEmail(),
+            'avatar' => $googleUser->avatar_original ?? $googleUser->getAvatar(),
+            'password' => bcrypt(str()->random(24)),
             'is_active' => true,
         ]);
     }
@@ -125,28 +130,29 @@ class AuthController extends Controller
      */
     private function handleDeviceCheck(Request $request, User $user)
     {
-        $token      = $this->getDeviceToken($request);
+        $token = $this->getDeviceToken($request);
         $deviceName = $this->getDeviceName();
-        $existing   = UserDevice::where('user_id', $user->id)->get();
+        $existing = UserDevice::where('user_id', $user->id)->get();
 
         /** @var UserDevice|null $known */
         $known = $existing->firstWhere('device_token', $token);
 
-        if (!$known) {
+        if (! $known) {
             return $this->handleNewDevice($request, $user, $existing, $token, $deviceName);
         }
 
         if ($known->status === 'approved') {
             $known->update([
-                'ip_address'   => $request->ip(),
+                'ip_address' => $request->ip(),
                 'last_seen_at' => now(),
             ]);
             ActivityLogger::log('login', 'User login via Google', ['email' => $user->email], $request);
+
             return $this->redirectAfterLogin($user);
         }
 
         $message = $known->status === 'rejected'
-            ? 'Perangkat ditolak: ' . ($known->reject_reason ?? 'Akses tidak diizinkan.')
+            ? 'Perangkat ditolak: '.($known->reject_reason ?? 'Akses tidak diizinkan.')
             : 'Perangkat ini masih menunggu persetujuan admin.';
 
         return $this->abortLogin($message, $known->status === 'pending' ? 'pending' : 'error');
@@ -164,9 +170,9 @@ class AuthController extends Controller
         $device = UserDevice::updateOrCreate(
             ['user_id' => $user->id, 'device_token' => $token],
             [
-                'device_name'  => $deviceName,
-                'ip_address'   => $request->ip(),
-                'status'       => 'pending',
+                'device_name' => $deviceName,
+                'ip_address' => $request->ip(),
+                'status' => 'pending',
                 'requested_at' => now(),
                 'last_seen_at' => now(),
             ]
@@ -192,8 +198,8 @@ class AuthController extends Controller
             }
         } catch (\Exception $e) {
             Log::error('Gagal kirim email notifikasi ke admin', [
-                'error'  => $e->getMessage(),
-                'user'   => $user->email,
+                'error' => $e->getMessage(),
+                'user' => $user->email,
                 'device' => $device->device_name,
             ]);
         }
@@ -204,11 +210,12 @@ class AuthController extends Controller
      */
     private function redirectAfterLogin(User $user)
     {
-        if (!$user->two_factor_enabled) {
+        if (! $user->two_factor_enabled) {
             return redirect()->route('2fa.setup');
         }
 
         session()->forget('2fa_verified');
+
         return redirect()->route('2fa.verify');
     }
 
@@ -230,13 +237,14 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('login');
     }
 
     private function getDeviceToken(Request $request): string
     {
         return hash('sha256',
-            $request->userAgent() .
+            $request->userAgent().
             $request->header('Accept-Language')
         );
     }
@@ -244,18 +252,18 @@ class AuthController extends Controller
     private function getDeviceName(): string
     {
         if (Browser::isMobile() || Browser::isTablet()) {
-            $vendor   = Browser::deviceFamily();
-            $model    = Browser::deviceModel();
-            $fullName = trim($vendor . ' ' . $model);
+            $vendor = Browser::deviceFamily();
+            $model = Browser::deviceModel();
+            $fullName = trim($vendor.' '.$model);
 
-            if ($fullName && !str_contains(strtolower($fullName), 'unknown')) {
+            if ($fullName && ! str_contains(strtolower($fullName), 'unknown')) {
                 return $fullName;
             }
 
-            return Browser::platformName() . ' Mobile Device';
+            return Browser::platformName().' Mobile Device';
         }
 
-        $os      = Browser::platformName() ?: 'Windows/macOS';
+        $os = Browser::platformName() ?: 'Windows/macOS';
         $browser = Browser::browserName() ?: 'Browser';
 
         return "Laptop/PC ($os) — $browser";

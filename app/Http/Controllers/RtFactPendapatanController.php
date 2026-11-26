@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HasFactCrud;
 use App\Http\Requests\Pendapatan\StoreRtFactPendapatanRequest;
 use App\Http\Requests\Pendapatan\UpdateRtFactPendapatanRequest;
 use App\Services\RtFactPendapatanService;
@@ -10,48 +11,24 @@ use Illuminate\Http\Request;
 
 class RtFactPendapatanController extends BaseApiController
 {
+    use HasFactCrud;
+
+    protected array $filterable = ['tahun', 'bulan', 'tipe', 'sumber', 'golongan_kode', 'sub_golongan_kode', 'is_triwulan', 'is_akumulasi'];
+
     public function __construct(private readonly RtFactPendapatanService $service) {}
-
-    public function index(Request $request): JsonResponse
-    {
-        $filters = $request->only(['tahun', 'bulan', 'tipe', 'sumber', 'golongan_kode', 'sub_golongan_kode', 'is_triwulan', 'is_akumulasi']);
-        $data    = $this->service->getPaginated($request->integer('per_page', 15), $filters);
-
-        return $this->success($data);
-    }
-
-    public function show(int $id): JsonResponse
-    {
-        $record = $this->service->findById($id);
-
-        return $record
-            ? $this->success($record)
-            : $this->notFound();
-    }
 
     public function store(StoreRtFactPendapatanRequest $request): JsonResponse
     {
-        $record = $this->service->create($request->validated());
-
-        return $this->created($record);
+        return $this->storeValidated($request);
     }
 
     public function update(UpdateRtFactPendapatanRequest $request, int $id): JsonResponse
     {
-        $record = $this->service->update($id, $request->validated());
-
-        return $this->success($record, 'Data berhasil diperbarui');
+        return $this->updateValidated($request, $id);
     }
 
-    public function destroy(int $id): JsonResponse
-    {
-        $this->service->delete($id);
-
-        return $this->noContent();
-    }
     public function chart(Request $request): JsonResponse
-{
-    $tahun = $request->integer('tahun', now()->year);
-    return $this->success($this->service->getChartData($tahun));
-}
+    {
+        return $this->success($this->service->getChartData($request->integer('tahun', now()->year)));
+    }
 }

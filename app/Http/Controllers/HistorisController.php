@@ -17,16 +17,16 @@ class HistorisController extends Controller
     // ── Halaman utama ──────────────────────────────────────────────────────────
     public function index()
     {
-        $tahunTersedia      = DimPeriode::orderBy('tahun')->pluck('tahun');
-        $currentYear        = now()->year;
+        $tahunTersedia = DimPeriode::orderBy('tahun')->pluck('tahun');
+        $currentYear = now()->year;
         $tahunInputTersedia = collect(range($currentYear, $currentYear + 2));
 
         $metrikList = DimMetrik::whereIn('kode', [
-                          'kwh_jual', 'mwh_jual', 'rupiah',
-                          'pelanggan', 'daya_va', 'rpkwh',
-                          'pertumbuhan_yoy', 'growth',
-                      ])
-                      ->orderBy('kategori')->orderBy('nama')->get();
+            'kwh_jual', 'mwh_jual', 'rupiah',
+            'pelanggan', 'daya_va', 'rpkwh',
+            'pertumbuhan_yoy', 'growth',
+        ])
+            ->orderBy('kategori')->orderBy('nama')->get();
 
         $golonganList = DimGolongan::orderBy('urutan')->get();
 
@@ -43,20 +43,20 @@ class HistorisController extends Controller
     public function chart(Request $request)
     {
         $request->validate([
-            'tahun_dari'   => 'required|integer|min:1997|max:2099',
+            'tahun_dari' => 'required|integer|min:1997|max:2099',
             'tahun_sampai' => 'required|integer|min:1997|max:2099',
-            'metrik'       => 'required|string',
-            'golongan'     => 'required|array|min:1',
-            'golongan.*'   => 'string',
-            'mode'         => 'nullable|in:tahunan,bulanan,triwulan',
+            'metrik' => 'required|string',
+            'golongan' => 'required|array|min:1',
+            'golongan.*' => 'string',
+            'mode' => 'nullable|in:tahunan,bulanan,triwulan',
         ]);
 
-        $dari     = (int) $request->tahun_dari;
-        $sampai   = (int) $request->tahun_sampai;
-        $metrik   = strtolower(trim($request->metrik));
+        $dari = (int) $request->tahun_dari;
+        $sampai = (int) $request->tahun_sampai;
+        $metrik = strtolower(trim($request->metrik));
         $golongan = (array) $request->golongan;
-        $mode     = $request->mode ?? 'tahunan';
-        $isMixed  = $this->svc->isMixed($dari, $sampai);
+        $mode = $request->mode ?? 'tahunan';
+        $isMixed = $this->svc->isMixed($dari, $sampai);
 
         if ($isMixed && $mode === 'bulanan') {
             $mode = 'triwulan';
@@ -65,11 +65,13 @@ class HistorisController extends Controller
         // ── YoY on-the-fly ────────────────────────────────────────────────────
         if ($metrik === 'pertumbuhan_yoy') {
             $data = $this->buildYoyChart($dari, $sampai, 'pelanggan', 'Pertumbuhan YoY Pelanggan (%)', '#00bcd4');
+
             return response()->json(['chart' => $data, 'is_mixed' => false, 'mode' => 'tahunan', 'warning' => $data['warning'] ?? null]);
         }
 
         if ($metrik === 'growth') {
             $data = $this->buildYoyChart($dari, $sampai, 'kwh_jual', 'Growth KWH Jual (%)', '#ff9800');
+
             return response()->json(['chart' => $data, 'is_mixed' => false, 'mode' => 'tahunan', 'warning' => $data['warning'] ?? null]);
         }
 
@@ -77,10 +79,10 @@ class HistorisController extends Controller
         $data = $this->svc->getChartData($dari, $sampai, $metrik, $golongan, $mode);
 
         return response()->json([
-            'chart'    => $data,
+            'chart' => $data,
             'is_mixed' => $isMixed,
-            'mode'     => $mode,
-            'warning'  => $isMixed
+            'mode' => $mode,
+            'warning' => $isMixed
                 ? "Range {$dari}-{$sampai} mengandung data triwulan & bulanan. Mode otomatis: triwulan."
                 : null,
         ]);
@@ -89,7 +91,7 @@ class HistorisController extends Controller
     // ── Metrik yang tersedia untuk rentang tahun ───────────────────────────────
     public function availableMetrik(Request $request)
     {
-        $dari   = (int) ($request->query('dari')   ?? 1997);
+        $dari = (int) ($request->query('dari') ?? 1997);
         $sampai = (int) ($request->query('sampai') ?? 2025);
 
         $kodes = collect($this->svc->getAvailableMetrik($dari, $sampai))
@@ -114,7 +116,7 @@ class HistorisController extends Controller
     public function table(Request $request)
     {
         $request->validate([
-            'tahun'  => 'required|integer',
+            'tahun' => 'required|integer',
             'metrik' => 'required|string|exists:dim_metrik,kode',
         ]);
 
@@ -126,12 +128,12 @@ class HistorisController extends Controller
             ->get();
 
         $periode = DimPeriode::find($request->tahun);
-        $metrik  = DimMetrik::find($request->metrik);
+        $metrik = DimMetrik::find($request->metrik);
 
         return response()->json([
-            'rows'        => $rows,
-            'periode'     => $periode,
-            'metrik'      => $metrik,
+            'rows' => $rows,
+            'periode' => $periode,
+            'metrik' => $metrik,
             'is_triwulan' => $periode?->isTriwulan(),
         ]);
     }
@@ -189,22 +191,22 @@ class HistorisController extends Controller
         ksort($totalPerTahun);
 
         Log::info("buildYoyChart [{$metrikKode}]", [
-            'dari'   => $dari,
+            'dari' => $dari,
             'sampai' => $sampai,
-            'tahun'  => array_keys($totalPerTahun),
+            'tahun' => array_keys($totalPerTahun),
         ]);
 
         if (empty($totalPerTahun)) {
             return [
-                'labels'   => [],
+                'labels' => [],
                 'datasets' => [],
-                'mode'     => 'tahunan',
-                'warning'  => "Tidak ada data {$metrikKode} (is_jumlah_tahunan=1) untuk range {$dari}–{$sampai}.",
+                'mode' => 'tahunan',
+                'warning' => "Tidak ada data {$metrikKode} (is_jumlah_tahunan=1) untuk range {$dari}–{$sampai}.",
             ];
         }
 
         // Hitung YoY — skip tahun base (dari-1)
-        $labels    = [];
+        $labels = [];
         $yoyValues = [];
 
         foreach ($totalPerTahun as $tahun => $nilaiIni) {
@@ -224,16 +226,16 @@ class HistorisController extends Controller
         }
 
         return [
-            'labels'   => $labels,
+            'labels' => $labels,
             'datasets' => [[
-                'label'           => $label,
-                'golongan'        => 'YOY',
-                'data'            => $yoyValues,
-                'borderColor'     => $color,
+                'label' => $label,
+                'golongan' => 'YOY',
+                'data' => $yoyValues,
+                'borderColor' => $color,
                 'backgroundColor' => $color,
             ]],
-            'mode'     => 'tahunan',
-            'warning'  => null,
+            'mode' => 'tahunan',
+            'warning' => null,
         ];
     }
 }

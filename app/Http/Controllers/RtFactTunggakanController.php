@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HasFactCrud;
 use App\Http\Requests\Tunggakan\StoreRtFactTunggakanRequest;
 use App\Http\Requests\Tunggakan\UpdateRtFactTunggakanRequest;
 use App\Services\RtFactTunggakanService;
@@ -10,49 +11,25 @@ use Illuminate\Http\Request;
 
 class RtFactTunggakanController extends BaseApiController
 {
+    use HasFactCrud;
+
+    protected array $filterable = ['tahun', 'bulan', 'tipe', 'sumber'];
+
     public function __construct(private readonly RtFactTunggakanService $service) {}
-
-    public function index(Request $request): JsonResponse
-    {
-        $filters = $request->only(['tahun', 'bulan', 'tipe', 'sumber']);
-        $data    = $this->service->getPaginated($request->integer('per_page', 15), $filters);
-
-        return $this->success($data);
-    }
-
-    public function show(int $id): JsonResponse
-    {
-        $record = $this->service->findById($id);
-
-        return $record ? $this->success($record) : $this->notFound();
-    }
 
     public function store(StoreRtFactTunggakanRequest $request): JsonResponse
     {
-        $record = $this->service->create($request->validated());
-
-        return $this->created($record);
+        return $this->storeValidated($request);
     }
 
     public function update(UpdateRtFactTunggakanRequest $request, int $id): JsonResponse
     {
-        $record = $this->service->update($id, $request->validated());
-
-        return $this->success($record, 'Data berhasil diperbarui');
-    }
-
-    public function destroy(int $id): JsonResponse
-    {
-        $this->service->delete($id);
-
-        return $this->noContent();
+        return $this->updateValidated($request, $id);
     }
 
     public function chart(Request $request): JsonResponse
     {
-        $tahun = $request->integer('tahun', now()->year);
-
-        return $this->success($this->service->getChartData($tahun));
+        return $this->success($this->service->getChartData($request->integer('tahun', now()->year)));
     }
 
     public function createTahun(Request $request): JsonResponse
@@ -64,17 +41,5 @@ class RtFactTunggakanController extends BaseApiController
         $this->service->createTahun($request->integer('tahun'));
 
         return $this->success(null, 'Data tunggakan tahun baru berhasil dibuat (realisasi & target)');
-    }
-
-    public function destroyByFilter(Request $request): JsonResponse
-    {
-        $request->validate([
-            'tahun' => 'required|integer|min:2000|max:2100',
-        ]);
-
-        $tahun   = $request->integer('tahun');
-        $deleted = $this->service->getModel()->where('tahun', $tahun)->delete();
-
-        return $this->success(['deleted' => $deleted], 'Data berhasil dihapus');
     }
 }

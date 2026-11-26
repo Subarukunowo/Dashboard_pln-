@@ -10,9 +10,10 @@ class AdminOnly
 {
     public function handle(Request $request, Closure $next)
     {
-        if (!Auth::check() || !Auth::user()->hasRole('admin')) {
+        if (! Auth::check() || ! Auth::user()->hasRole('admin')) {
             abort(403, 'Akses ditolak.');
         }
+
         return $next($request);
     }
 }

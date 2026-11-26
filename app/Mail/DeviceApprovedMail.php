@@ -29,8 +29,8 @@ class DeviceApprovedMail extends Mailable
         return new Content(
             markdown: 'emails.device-approved',
             with: [
-                'user'     => $this->device->user,
-                'device'   => $this->device,
+                'user' => $this->device->user,
+                'device' => $this->device,
                 'loginUrl' => route('login'),
             ],
         );

@@ -20,7 +20,7 @@ class TwoFactorController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user->two_factor_secret) {
+        if (! $user->two_factor_secret) {
             $user->two_factor_secret = $this->google2fa->generateSecretKey();
             $user->save();
         }
@@ -33,7 +33,7 @@ class TwoFactorController extends Controller
 
         return view('auth.two-factor-setup', [
             'qrCodeUrl' => $qrCodeUrl,
-            'secret'    => $user->two_factor_secret,
+            'secret' => $user->two_factor_secret,
         ]);
     }
 
@@ -65,20 +65,25 @@ class TwoFactorController extends Controller
     {
         $request->validate(['otp' => 'required|digits:6']);
 
-        $user    = Auth::user();
-        $lockKey = '2fa_attempts_' . $user->id;
+        $user = Auth::user();
+        $lockKey = '2fa_attempts_'.$user->id;
 
         $attempts = cache()->get($lockKey, 0);
 
         if ($attempts >= 5) {
-            $ttl   = cache()->getStore()->connection()->ttl(cache()->getPrefix() . $lockKey);
+            $store = cache()->getStore();
+            $ttl = method_exists($store, 'connection')
+                ? $store->connection()->ttl(cache()->getPrefix().$lockKey)
+                : 900;
             $menit = max(1, (int) ceil($ttl / 60));
+
             return back()->withErrors(['otp' => "Terlalu banyak percobaan. Coba lagi dalam {$menit} menit."]);
         }
 
-        if (!$this->google2fa->verifyKey($user->two_factor_secret, $request->otp)) {
+        if (! $this->google2fa->verifyKey($user->two_factor_secret, $request->otp)) {
             cache()->put($lockKey, $attempts + 1, now()->addMinutes(15));
             $sisa = 4 - $attempts;
+
             return back()->withErrors(['otp' => "Kode OTP salah. {$sisa} percobaan tersisa."]);
         }
 
@@ -95,7 +100,7 @@ class TwoFactorController extends Controller
         $user = $this->verifyOtpOrFail($request);
 
         $user->two_factor_enabled = false;
-        $user->two_factor_secret  = null;
+        $user->two_factor_secret = null;
         $user->save();
 
         session()->forget('2fa_verified');
@@ -115,7 +120,7 @@ class TwoFactorController extends Controller
 
         $user = Auth::user();
 
-        if (!$this->google2fa->verifyKey($user->two_factor_secret, $request->otp)) {
+        if (! $this->google2fa->verifyKey($user->two_factor_secret, $request->otp)) {
             abort(back()->withErrors(['otp' => 'Kode OTP tidak valid.']));
         }
 

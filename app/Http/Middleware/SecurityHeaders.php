@@ -28,24 +28,24 @@ class SecurityHeaders
             return $response;
         }
 
-        $response->headers->set('X-Frame-Options',         'SAMEORIGIN');
-        $response->headers->set('X-Content-Type-Options',  'nosniff');
-        $response->headers->set('X-XSS-Protection',        '1; mode=block');
-        $response->headers->set('Referrer-Policy',          'strict-origin-when-cross-origin');
-        $response->headers->set('Permissions-Policy',       'camera=(), microphone=(), geolocation=(), payment=()');
+        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('X-XSS-Protection', '1; mode=block');
+        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
 
         // CSP — sesuaikan dengan CDN/fonts yang dipakai di blade
-$csp = implode('; ', [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
-    "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com",
-    "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:",
-    "img-src 'self' data: https://lh3.googleusercontent.com https://ui-avatars.com https://api.qrserver.com",
-    "connect-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
-    "frame-ancestors 'self'",
-    "base-uri 'self'",
-    "form-action 'self'",
-]);
+        $csp = implode('; ', [
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+            "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com",
+            "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:",
+            "img-src 'self' data: https://lh3.googleusercontent.com https://ui-avatars.com https://api.qrserver.com",
+            "connect-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+            "frame-ancestors 'self'",
+            "base-uri 'self'",
+            "form-action 'self'",
+        ]);
         $response->headers->set('Content-Security-Policy', $csp);
 
         return $response;

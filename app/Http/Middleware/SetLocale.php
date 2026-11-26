@@ -15,8 +15,8 @@ class SetLocale
         // DEBUG SEMENTARA — hapus setelah fix
         \Log::debug('SetLocale', [
             'session_locale' => session('locale'),
-            'applied'        => $locale,
-            'url'            => $request->url(),
+            'applied' => $locale,
+            'url' => $request->url(),
         ]);
 
         return $next($request);

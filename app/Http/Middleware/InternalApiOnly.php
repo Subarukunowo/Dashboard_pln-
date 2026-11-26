@@ -32,16 +32,16 @@ class InternalApiOnly
             abort(404);
         }
 
-        $token     = $request->header('X-Api-Token');
+        $token = $request->header('X-Api-Token');
         $timestamp = $request->header('X-Api-Timestamp');
 
         // Header tidak ada sama sekali -> 404
-        if (!$token || !$timestamp) {
+        if (! $token || ! $timestamp) {
             abort(404);
         }
 
         // Timestamp harus angka dan dalam rentang TTL
-        if (!ctype_digit((string) $timestamp)) {
+        if (! ctype_digit((string) $timestamp)) {
             abort(404);
         }
 
@@ -53,7 +53,7 @@ class InternalApiOnly
         // Verifikasi HMAC
         $expected = hash_hmac('sha256', (string) $timestamp, $secret);
 
-        if (!hash_equals($expected, $token)) {
+        if (! hash_equals($expected, $token)) {
             abort(404);
         }
 

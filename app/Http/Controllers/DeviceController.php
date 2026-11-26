@@ -22,7 +22,7 @@ class DeviceController extends Controller
             ->get();
 
         $currentToken = hash('sha256',
-            $request->userAgent() .
+            $request->userAgent().
             $request->header('Accept-Language')
         );
 
@@ -38,7 +38,7 @@ class DeviceController extends Controller
         $pendingDevices = UserDevice::with('user')
             ->where('status', 'pending')
             ->orderBy('requested_at', 'desc')
-            ->gaet();
+            ->get();
 
         return view('admin.devices.manage', compact('pendingDevices'));
     }
@@ -57,7 +57,7 @@ class DeviceController extends Controller
             }
 
             $device->update([
-                'status'      => 'approved',
+                'status' => 'approved',
                 'approved_at' => now(),
             ]);
 
@@ -67,9 +67,10 @@ class DeviceController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Gagal approve perangkat', [
-                'id'    => $id,
+                'id' => $id,
                 'error' => $e->getMessage(),
             ]);
+
             return back()->with('error', 'Terjadi kesalahan saat menyetujui perangkat.');
         }
     }
@@ -88,8 +89,8 @@ class DeviceController extends Controller
             }
 
             $device->update([
-                'status'        => 'rejected',
-                'rejected_at'   => now(),
+                'status' => 'rejected',
+                'rejected_at' => now(),
                 'reject_reason' => $request->input('reason', ''),
             ]);
 
@@ -97,9 +98,10 @@ class DeviceController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Gagal reject perangkat', [
-                'id'    => $id,
+                'id' => $id,
                 'error' => $e->getMessage(),
             ]);
+
             return back()->with('error', 'Terjadi kesalahan saat menolak perangkat.');
         }
     }

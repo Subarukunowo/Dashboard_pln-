@@ -18,7 +18,7 @@ class HistorisPelangganStatsController extends Controller
         $tahun = (int) $request->get('tahun', now()->year);
         $bulan = (int) $request->get('bulan', now()->month);
 
-        $nilaiTahunIni  = $this->getTotalAkumulasi($tahun,     $bulan);
+        $nilaiTahunIni = $this->getTotalAkumulasi($tahun, $bulan);
         $nilaiTahunLalu = $this->getTotalAkumulasi($tahun - 1, $bulan);
 
         $yoy = null;
@@ -27,11 +27,11 @@ class HistorisPelangganStatsController extends Controller
         }
 
         return response()->json([
-            'tahun'            => $tahun,
-            'bulan'            => $bulan,
-            'nilai_tahun_ini'  => $nilaiTahunIni,
+            'tahun' => $tahun,
+            'bulan' => $bulan,
+            'nilai_tahun_ini' => $nilaiTahunIni,
             'nilai_tahun_lalu' => $nilaiTahunLalu,
-            'yoy_persen'       => $yoy !== null ? round($yoy, 2) : null,
+            'yoy_persen' => $yoy !== null ? round($yoy, 2) : null,
         ]);
     }
 
@@ -49,12 +49,17 @@ class HistorisPelangganStatsController extends Controller
             return 0;
         }
 
-        $bulanNames    = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-        $targetBulans  = array_slice($bulanNames, 0, $sampaibulan); // ['Jan','Feb',...] s.d bulan ke-N
-        $labels        = $chartData['labels'] ?? [];                // ["2025-Jan", "2025-Feb", ...]
+        $validIndexes = $this->collectValidLabelIndexes($chartData['labels'] ?? [], $sampaibulan);
 
-        // Kumpulkan index label yang masuk rentang bulan
+        return $this->sumDatasetValues($chartData['datasets'], $validIndexes);
+    }
+
+    private function collectValidLabelIndexes(array $labels, int $sampaibulan): array
+    {
+        $bulanNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $targetBulans = array_slice($bulanNames, 0, $sampaibulan);
         $validIndexes = [];
+
         foreach ($labels as $i => $label) {
             $part = explode('-', $label)[1] ?? '';
             if (in_array($part, $targetBulans)) {
@@ -62,12 +67,15 @@ class HistorisPelangganStatsController extends Controller
             }
         }
 
-        // Jumlahkan semua golongan × semua bulan valid
-        $total = 0;
-        foreach ($chartData['datasets'] as $ds) {
-            foreach ($validIndexes as $i) {
-                $total += (float) ($ds['data'][$i] ?? 0);
-            }
+        return $validIndexes;
+    }
+
+    private function sumDatasetValues(array $datasets, array $validIndexes): float
+    {
+        $total = 0.0;
+        foreach ($datasets as $ds) {
+            $values = array_intersect_key($ds['data'] ?? [], array_flip($validIndexes));
+            $total += array_sum(array_map('floatval', $values));
         }
 
         return $total;
