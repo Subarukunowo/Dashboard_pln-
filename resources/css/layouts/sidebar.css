@@ -5,53 +5,45 @@
 
 /* ===== DESIGN TOKENS (Dark Mode Default) ===== */
 :root {
-    /* Layout Base */
-    --layout-bg:           #121212;
-    --layout-border:       #2a2a2a;
+    --layout-bg:           #09090b;
+    --layout-border:       rgba(255, 255, 255, 0.08);
 
-    /* Sidebar */
-    --sidebar-bg:          #161616;
-    --sidebar-border:      #2a2a2a;
-    --sidebar-text:        #666666;
-    --sidebar-text-hover:  #cccccc;
-    --sidebar-hover-bg:    #1e1e1e;
-    --sidebar-active-bg:   rgba(255, 152, 0, 0.08);
-    --sidebar-active-text: #ff9800;
-    --sidebar-label:       #444444;
-    --sidebar-scrollbar:   #333333;
+    --sidebar-bg:          #111114;
+    --sidebar-border:      rgba(255, 255, 255, 0.08);
+    --sidebar-text:        #a1a1aa;
+    --sidebar-text-hover:  #fafafa;
+    --sidebar-hover-bg:    #1c1c21;
+    --sidebar-active-bg:   rgba(245, 158, 11, 0.12);
+    --sidebar-active-text: #f59e0b;
+    --sidebar-label:       #71717a;
+    --sidebar-scrollbar:   rgba(255, 255, 255, 0.14);
 
-    /* Header */
-    --header-bg:           #161616;
-    --header-border:       #222222;
-    --header-text:         #ffffff;
+    --header-bg:           #111114;
+    --header-border:       rgba(255, 255, 255, 0.08);
+    --header-text:         #fafafa;
 
-    /* Content */
     --content-bg:          transparent;
-    --content-padding:     30px;
+    --content-padding:     24px;
 
-    /* Accent */
-    --accent-orange:       #ff9800;
+    --accent-orange:       #f59e0b;
 }
 
-/* ===== LIGHT MODE: Override CSS Variables on :root level ===== */
-/* NOTE: !important pada custom property tidak di-support semua browser.
-   Pakai body.light-mode sebagai scope variabel, lalu override elemen langsung. */
 body.light-mode {
-    --layout-bg:           #f0f2f5;
+    --layout-bg:           #f8fafc;
     --layout-border:       #e2e8f0;
-    --sidebar-bg:          #1e293b;
-    --sidebar-border:      #334155;
-    --sidebar-text:        #94a3b8;
-    --sidebar-text-hover:  #f1f5f9;
-    --sidebar-hover-bg:    #334155;
-    --sidebar-active-bg:   rgba(234, 88, 12, 0.15);
-    --sidebar-active-text: #fb923c;
+    --sidebar-bg:          #ffffff;
+    --sidebar-border:      #e2e8f0;
+    --sidebar-text:        #475569;
+    --sidebar-text-hover:  #09090b;
+    --sidebar-hover-bg:    #f1f5f9;
+    --sidebar-active-bg:   rgba(217, 119, 6, 0.1);
+    --sidebar-active-text: #d97706;
     --sidebar-label:       #64748b;
-    --sidebar-scrollbar:   #475569;
+    --sidebar-scrollbar:   #cbd5e1;
     --header-bg:           #ffffff;
     --header-border:       #e2e8f0;
-    --header-text:         #0f172a;
-    --accent-orange:       #ea580c;
+    --header-text:         #09090b;
+    --accent-orange:       #d97706;
 }
 
 /* ===== DASHBOARD LAYOUT ===== */
@@ -80,10 +72,10 @@ body.light-mode {
     scrollbar-color: var(--sidebar-scrollbar) transparent;
 }
 
-/* Light mode: force sidebar background via direct selector */
+/* Light mode: cohesive shadcn light sidebar */
 body.light-mode .dash-sidebar {
-    background: #1e293b;
-    border-right-color: #334155;
+    background: #ffffff;
+    border-right-color: #e2e8f0;
 }
 
 /* Custom Scrollbar - Webkit */
@@ -118,18 +110,20 @@ body.light-mode .sidebar-section-label {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 9px 16px;
+    margin: 2px 8px;
+    padding: 8px 10px;
+    border-radius: 7px;
     font-size: 0.78rem;
+    font-weight: 500;
     color: var(--sidebar-text);
     cursor: pointer;
-    border-left: 3px solid transparent;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
     user-select: none;
     text-decoration: none;
 }
 
 body.light-mode .sidebar-item {
-    color: #94a3b8;
+    color: #475569;
 }
 
 .sidebar-item:hover {
@@ -138,8 +132,8 @@ body.light-mode .sidebar-item {
 }
 
 body.light-mode .sidebar-item:hover {
-    background: #334155;
-    color: #f1f5f9;
+    background: #f1f5f9;
+    color: #09090b;
 }
 
 .sidebar-item:hover svg { opacity: 1; }
@@ -147,13 +141,12 @@ body.light-mode .sidebar-item:hover {
 .sidebar-item.active {
     background: var(--sidebar-active-bg);
     color: var(--sidebar-active-text);
-    border-left-color: var(--accent-orange);
+    font-weight: 600;
 }
 
 body.light-mode .sidebar-item.active {
-    background: rgba(234, 88, 12, 0.15);
-    color: #fb923c;
-    border-left-color: #ea580c;
+    background: rgba(217, 119, 6, 0.1);
+    color: #d97706;
 }
 
 .sidebar-item svg {

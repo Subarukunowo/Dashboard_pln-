@@ -1,4 +1,4 @@
-import { renderEditTable, upsert, deleteByFilter, TAHUN_INI } from '../utils/CrudHelper.js'
+import { confirmAction, notify, renderEditTable, upsert, deleteByFilter, TAHUN_INI } from '../utils/CrudHelper.js'
 
 const API = '/api/v1/fact/babin'
 
@@ -49,44 +49,55 @@ export default class BabinModule {
             { label: 'Realisasi ' + tahunIni,  data: realisasi, backgroundColor: '#00ff88' },
         ], v => v == null ? '—' : (v / 1_000_000).toFixed(1) + ' jt kWh')
 
-        const delta      = realisasi.map((r, i) => r !== null && target[i] !== null ? r - target[i] : null)
-        const deltaColor = delta.map(v => {
-            if (v === null) return '#555'
-            return v >= 0 ? '#00ff88' : '#f44336'
-        })
+        const { delta, deltaColor } = this._buildDeltaSeries(realisasi, target)
         this.chart.make('chartBabinDelta', 'bar', labels, [
             { label: 'Delta (Realisasi - Target)', data: delta, backgroundColor: deltaColor },
         ], v => v == null ? '—' : (v / 1_000_000).toFixed(1) + ' jt kWh')
 
-        const akumData     = data.akumulasi[area]
-        const validAkumIdx = akumData.realisasi.map((v, i) => v == null ? -1 : i).filter(i => i >= 0)
-        const lastAkumIdx  = validAkumIdx.length > 0 ? validAkumIdx[validAkumIdx.length - 1] : sliceIdx - 1
+        this._renderPieSummary(data.akumulasi[area], sliceIdx)
+        this._renderHistorisBar(histData)
+
+        this._renderTable(labels, target, realisasi, thnLalu, delta, capaian)
+        this._renderGrowthTable(histData)
+        this._renderEditTable(this._editData ?? data, area)
+    }
+
+    _buildDeltaSeries(realisasi, target) {
+        const delta = []
+        const deltaColor = []
+        for (let i = 0; i < realisasi.length; i++) {
+            const val = realisasi[i] !== null && target[i] !== null ? realisasi[i] - target[i] : null
+            delta.push(val)
+            deltaColor.push(val === null ? '#555' : (val >= 0 ? '#00ff88' : '#f44336'))
+        }
+        return { delta, deltaColor }
+    }
+
+    _renderPieSummary(akumData, sliceIdx) {
+        let lastAkumIdx = sliceIdx - 1
+        for (let i = akumData.realisasi.length - 1; i >= 0; i--) {
+            if (akumData.realisasi[i] != null) { lastAkumIdx = i; break }
+        }
         const lastAkumReal = akumData.realisasi[lastAkumIdx] ?? 0
         const lastAkumTgt  = akumData.target[lastAkumIdx] ?? 0
         const lastLabel    = this._getLabels()[lastAkumIdx] ?? ''
         const sisaTgt      = Math.max(0, lastAkumTgt - lastAkumReal)
 
-        this.chart.pie('chartBabinPie',
-            ['Tercapai (' + lastLabel + ')', 'Belum'],
-            [lastAkumReal, sisaTgt],
-            ['#ff9800', '#2a2a2a']
-        )
+        this.chart.pie('chartBabinPie', ['Tercapai (' + lastLabel + ')', 'Belum'], [lastAkumReal, sisaTgt], ['#ff9800', '#2a2a2a'])
+    }
 
-        const histLabels = histData.map(d => String(d.tahun))
-        const histValues = histData.map(d => d.total)
+    _renderHistorisBar(histData) {
+        const histLabels = []
+        const histValues = []
+        const colors     = []
+        for (let i = 0; i < histData.length; i++) {
+            histLabels.push(String(histData[i].tahun))
+            histValues.push(histData[i].total)
+            colors.push(i === histData.length - 1 ? '#00ff88' : '#2196f3')
+        }
         this.chart.make('chartAllJualBar', 'bar', histLabels, [
-            {
-                label: 'Total Realisasi per Tahun',
-                data: histValues,
-                backgroundColor: histValues.map((_, i) => i === histValues.length - 1 ? '#00ff88' : '#2196f3'),
-            },
+            { label: 'Total Realisasi per Tahun', data: histValues, backgroundColor: colors },
         ], v => v == null ? '—' : (v / 1_000_000).toFixed(1) + ' jt kWh')
-
-        this._renderTable(labels, target, realisasi, thnLalu, delta, capaian)
-        this._renderGrowthTable(histData)
-
-        // Edit table pakai tahun edit sendiri (independen dari filter chart)
-        this._renderEditTable(this._editData ?? data, area)
     }
 
     initFilters(state, onChange) {
@@ -151,24 +162,33 @@ export default class BabinModule {
         const tbody = document.getElementById('allJualSideTable')
         if (!tbody) return
 
+        this._syncGrowthHeader(tbody, histData)
+        const rows       = this._buildGrowthRowsHtml(histData)
+        const totalCells = this._buildGrowthTotalsHtml(histData)
+
+        tbody.innerHTML = rows +
+            '<tr style="background:rgba(255,255,255,0.04);">' +
+            '<td style="padding:8px 10px; color:#fff; font-weight:600; border-top:1px solid #333;">TOTAL</td>' +
+            totalCells + '</tr>'
+    }
+
+    _syncGrowthHeader(tbody, histData) {
         const thead = tbody.closest('table')?.querySelector('thead tr')
-        if (thead) {
-            const thTahun = histData.map(d =>
-                '<th style="padding:8px; color:#ce93d8; min-width:90px; text-align:right;">' + d.tahun + '<br>' +
-                '<span style="color:#555; font-size:0.6rem; font-weight:normal;">Growth</span></th>'
-            ).join('')
-            thead.innerHTML = '<th style="padding:10px; color:#888;">Bulan</th>' + thTahun
-        }
+        if (!thead) return
+        const thTahun = histData.map(d =>
+            '<th style="padding:8px; color:#ce93d8; min-width:90px; text-align:right;">' + d.tahun + '<br>' +
+            '<span style="color:#555; font-size:0.6rem; font-weight:normal;">Growth</span></th>'
+        ).join('')
+        thead.innerHTML = '<th style="padding:10px; color:#888;">Bulan</th>' + thTahun
+    }
 
-        const bulanLabels = this._getLabels()
+    _buildGrowthRowsHtml(histData) {
         const fmt  = v => v == null ? '—' : (v / 1_000_000).toFixed(2)
-        const fmtG = v => {
-            if (v === null) return '<div style="color:#444; font-size:0.7rem;">—</div>'
-            const c = v >= 0 ? '#00c853' : '#f44336'
-            return '<div style="color:' + c + '; font-size:0.7rem;">' + (v >= 0 ? '+' : '') + v.toFixed(1) + '%</div>'
-        }
+        const fmtG = v => v === null
+            ? '<div style="color:#444; font-size:0.7rem;">—</div>'
+            : '<div style="color:' + (v >= 0 ? '#00c853' : '#f44336') + '; font-size:0.7rem;">' + (v >= 0 ? '+' : '') + v.toFixed(1) + '%</div>'
 
-        const rows = bulanLabels.map((bln, i) => {
+        return this._getLabels().map((bln, i) => {
             const cells = histData.map(d =>
                 '<td style="padding:6px 8px; text-align:right;">' +
                 '<div style="color:#aaa; font-size:0.8rem;">' + fmt(d.bulanan[i]) + '</div>' +
@@ -176,26 +196,17 @@ export default class BabinModule {
             ).join('')
             return '<tr><td style="padding:7px 10px; color:#888;">' + bln + '</td>' + cells + '</tr>'
         }).join('')
+    }
 
-        const totalCells = histData.map(d => {
-            let c = '#555'
-            if (d.growth_tahunan !== null) c = d.growth_tahunan >= 0 ? '#00c853' : '#f44336'
-            let growthText
-            if (d.growth_tahunan === null) {
-                growthText = '—'
-            } else {
-                const sign = d.growth_tahunan >= 0 ? '+' : ''
-                growthText = sign + d.growth_tahunan.toFixed(1) + '%'
-            }
+    _buildGrowthTotalsHtml(histData) {
+        const fmt = v => v == null ? '—' : (v / 1_000_000).toFixed(2)
+        return histData.map(d => {
+            const c = d.growth_tahunan === null ? '#555' : (d.growth_tahunan >= 0 ? '#00c853' : '#f44336')
+            const growthText = d.growth_tahunan === null ? '—' : (d.growth_tahunan >= 0 ? '+' : '') + d.growth_tahunan.toFixed(1) + '%'
             return '<td style="padding:8px; text-align:right; border-top:1px solid #333;">' +
                 '<div style="color:#fff; font-weight:600; font-size:0.8rem;">' + fmt(d.total) + '</div>' +
                 '<div style="color:' + c + '; font-size:0.7rem;">' + growthText + '</div></td>'
         }).join('')
-
-        tbody.innerHTML = rows +
-            '<tr style="background:rgba(255,255,255,0.04);">' +
-            '<td style="padding:8px 10px; color:#fff; font-weight:600; border-top:1px solid #333;">TOTAL</td>' +
-            totalCells + '</tr>'
     }
 
     _renderEditTable(data, area) {
@@ -262,14 +273,16 @@ export default class BabinModule {
             document.getElementById('btnKonfirmasiHapusBabin')?.addEventListener('click', async () => {
                 const tahun = document.getElementById('hapusTahunBabin')?.value
                 const tipe  = document.getElementById('hapusTipeBabin')?.value
-                if (!confirm('Hapus data Babin tahun ' + tahun + ' (' + tipe + ')? Tidak dapat dibatalkan.')) return
+                const ok = await confirmAction('Hapus Data Babin?', `Hapus data Babin tahun ${tahun} (${tipe})? Tidak dapat dibatalkan.`)
+                if (!ok) return
                 if (modalHapus) modalHapus.style.display = 'none'
                 try {
                     const params = tipe === 'semua' ? { tahun } : { tahun, tipe }
                     await deleteByFilter(API, params)
+                    notify(`Data Babin tahun ${tahun} berhasil dihapus`, 'success')
                     onChange()
                 } catch {
-                    alert('Gagal menghapus data')
+                    notify('Gagal menghapus data', 'error')
                 }
             })
         }
@@ -300,7 +313,7 @@ export default class BabinModule {
                         } catch { ok = false }
                     }
                 }
-                alert(ok ? `Data Babin tahun ${tahun} berhasil dibuat.` : 'Sebagian data gagal dibuat.')
+                notify(ok ? `Data Babin tahun ${tahun} berhasil dibuat.` : 'Sebagian data gagal dibuat.', ok ? 'success' : 'warning')
                 this._tahun = tahun
                 state.tahun = tahun
                 onChange()

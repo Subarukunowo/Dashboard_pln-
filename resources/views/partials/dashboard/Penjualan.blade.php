@@ -6,7 +6,7 @@
             <span id="penjualanWarning"
                 style="display:none; font-size:0.7rem; padding:4px 10px; border-radius:12px;
                        background:rgba(var(--accent-orange-rgb),0.12); border:1px solid rgba(var(--accent-orange-rgb),0.3); color:var(--accent-orange);">
-                ⚠ Data ini merupakan data tahun lalu
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Data ini merupakan data tahun lalu
             </span>
         </div>
 
@@ -95,10 +95,10 @@
                 ＋ Muat Data
             </button>
             <button id="btnBuatPenjualan" class="btn-action btn-action--create">
-                ✚ Buat Data
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Buat Data
             </button>
             <button id="btnHapusPenjualan" class="btn-action btn-action--delete">
-                🗑 Hapus Data
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Hapus Data
             </button>
         </div>
     </div>
@@ -128,7 +128,7 @@
         <select id="filterTarifEditPenjualan"></select>
         <div class="card-title" style="margin:0;">Edit Data</div>
         <span id="penjualanEditWarning" style="display:none; font-size:0.7rem; padding:3px 8px; border-radius:10px; background:rgba(var(--accent-orange-rgb),0.12); border:1px solid rgba(var(--accent-orange-rgb),0.3); color:var(--accent-orange);">
-            🔒 Data tahun lalu — hanya bisa dilihat
+            <i class="fa-solid fa-lock" aria-hidden="true"></i> Data tahun lalu — hanya bisa dilihat
         </span>
         <span style="font-size:0.7rem; color:var(--text-dim);">Edit per baris, klik Simpan untuk menyimpan</span>
     </div>

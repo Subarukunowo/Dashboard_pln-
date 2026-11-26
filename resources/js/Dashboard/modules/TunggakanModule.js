@@ -1,13 +1,13 @@
-import { upsert, TAHUN_INI } from '../utils/CrudHelper.js'
+import { confirmAction, notify, upsert, TAHUN_INI } from '../utils/CrudHelper.js'
 
 const API = '/api/v1/fact/tunggakan'
 
 export default class TunggakanModule {
     constructor(chart, service) {
-        this.chart    = chart
-        this.service  = service
+        this.chart = chart
+        this.service = service
         this._rawData = null
-        this._tahun   = TAHUN_INI
+        this._tahun = TAHUN_INI
     }
 
     _getLabels() {
@@ -19,14 +19,14 @@ export default class TunggakanModule {
     render(data, state, onChange) {
         if (!data) return
         this._rawData = data
-        this._tahun   = data.tahun_efektif ?? TAHUN_INI
+        this._tahun = data.tahun_efektif ?? TAHUN_INI
 
         const warning = document.getElementById('tunggakanWarning')
         if (warning) warning.style.display = data.is_fallback ? 'inline-block' : 'none'
 
-        const source       = data.data
-        const labels       = this._getLabels()
-        const filtered     = (state.bulan && state.bulan !== 'all')
+        const source = data.data
+        const labels = this._getLabels()
+        const filtered = (state.bulan && state.bulan !== 'all')
             ? source.slice(0, Number.parseInt(state.bulan) + 1) : source
         const slicedLabels = labels.slice(0, filtered.length)
 
@@ -36,7 +36,7 @@ export default class TunggakanModule {
 
         this.chart.make('chartTunggakanRatio', 'line', slicedLabels, [
             { label: 'Ratio Tunggakan', data: filtered.map(r => r.ratioTunggakan * 100), borderColor: '#f44336', tension: 0.4, fill: false, pointRadius: 4 },
-            { label: 'Target Ratio',    data: filtered.map(r => r.ratioTarget * 100),    borderColor: '#ff9800', tension: 0.4, fill: false, pointRadius: 4, borderDash: [5, 5] },
+            { label: 'Target Ratio', data: filtered.map(r => r.ratioTarget * 100), borderColor: '#ff9800', tension: 0.4, fill: false, pointRadius: 4, borderDash: [5, 5] },
         ], v => v.toFixed(4) + '%')
 
         this._renderPendapatanTable(filtered, slicedLabels)
@@ -52,9 +52,9 @@ export default class TunggakanModule {
     }
 
     _initCrud(state, onChange) {
-        const btnBuat    = document.getElementById('btnBuatTahunTunggakan')
-        const btnHapus   = document.getElementById('btnHapusTunggakan')
-        const modalBuat  = document.getElementById('modalBuatTunggakan')
+        const btnBuat = document.getElementById('btnBuatTahunTunggakan')
+        const btnHapus = document.getElementById('btnHapusTunggakan')
+        const modalBuat = document.getElementById('modalBuatTunggakan')
         const modalHapus = document.getElementById('modalHapusTunggakan')
 
         if (btnBuat && !btnBuat._bound) {
@@ -66,8 +66,9 @@ export default class TunggakanModule {
                 try {
                     await this.service.createTahun(tahun)
                     if (modalBuat) modalBuat.style.display = 'none'
+                    notify(`Data tunggakan tahun ${tahun} berhasil dibuat`, 'success')
                     onChange()
-                } catch { alert('Gagal membuat data tahun baru') }
+                } catch { notify('Gagal membuat data tahun baru', 'error') }
             })
         }
 
@@ -77,12 +78,14 @@ export default class TunggakanModule {
             document.getElementById('btnBatalHapusTunggakan')?.addEventListener('click', () => { if (modalHapus) modalHapus.style.display = 'none' })
             document.getElementById('btnKonfirmasiHapusTunggakan')?.addEventListener('click', async () => {
                 const tahun = document.getElementById('hapusTahunTunggakan')?.value
-                if (!confirm('Hapus semua data tunggakan tahun ' + tahun + '? Tidak dapat dibatalkan.')) return
+                const ok = await confirmAction('Hapus Data Tunggakan?', `Hapus semua data tunggakan tahun ${tahun}? Tidak dapat dibatalkan.`)
+                if (!ok) return
                 try {
                     await this.service.hapusData(tahun)
                     if (modalHapus) modalHapus.style.display = 'none'
+                    notify(`Data tunggakan tahun ${tahun} berhasil dihapus`, 'success')
                     onChange()
-                } catch { alert('Gagal menghapus data') }
+                } catch { notify('Gagal menghapus data', 'error') }
             })
         }
     }
@@ -115,11 +118,11 @@ export default class TunggakanModule {
     }
 
     _renderDetailTable(source, labels, onChange) {
-        const tbody      = document.getElementById('tabelTunggakan')
+        const tbody = document.getElementById('tabelTunggakan')
         if (!tbody) return
         const isReadOnly = this._tahun < TAHUN_INI
-        const dis        = isReadOnly ? 'disabled' : ''
-        const disStyle   = isReadOnly
+        const dis = isReadOnly ? 'disabled' : ''
+        const disStyle = isReadOnly
             ? 'background:#1a1a1a;color:#444;border-color:#2a2a2a;'
             : 'background:#1a1a1a;color:#ccc;border-color:#333;'
         const inp = (val, field) =>
@@ -130,19 +133,19 @@ export default class TunggakanModule {
 
             return '<tr data-id="' + (r.idRealisasi || '') + '">' +
                 '<td style="padding:6px 8px;color:#888;white-space:nowrap;">' + (labels[i] ?? r.bulan) + '</td>' +
-                '<td style="padding:3px 5px;">' + inp(r.palBerjalan,       'pal_berjalan')       + '</td>' +
-                '<td style="padding:3px 5px;">' + inp(r.palTunggakan,      'pal_tunggakan')      + '</td>' +
-                '<td style="padding:3px 5px;">' + inp(r.tsBerjalan,        'ts_berjalan')        + '</td>' +
-                '<td style="padding:3px 5px;">' + inp(r.tsTunggakan,       'ts_tunggakan')       + '</td>' +
-                '<td style="padding:3px 5px;">' + inp(r.jumlahTunggakan,   'jumlah_tunggakan')   + '</td>' +
-                '<td style="padding:3px 5px;">' + inp(r.pendapatan,        'pendapatan')         + '</td>' +
+                '<td style="padding:3px 5px;">' + inp(r.palBerjalan, 'pal_berjalan') + '</td>' +
+                '<td style="padding:3px 5px;">' + inp(r.palTunggakan, 'pal_tunggakan') + '</td>' +
+                '<td style="padding:3px 5px;">' + inp(r.tsBerjalan, 'ts_berjalan') + '</td>' +
+                '<td style="padding:3px 5px;">' + inp(r.tsTunggakan, 'ts_tunggakan') + '</td>' +
+                '<td style="padding:3px 5px;">' + inp(r.jumlahTunggakan, 'jumlah_tunggakan') + '</td>' +
+                '<td style="padding:3px 5px;">' + inp(r.pendapatan, 'pendapatan') + '</td>' +
                 '<td style="padding:6px 8px;color:#888;">' + (r.ratioTunggakan * 100).toFixed(4) + '% <span style="font-size:0.65rem;color:#555;">(auto)</span></td>' +
                 '<td style="padding:6px 8px;color:var(--accent-orange);">' + (r.ratioTarget * 100).toFixed(4) + '%</td>' +
                 '<td style="padding:3px 5px;text-align:center;">' +
-                    (isReadOnly
-                        ? '<span style="font-size:0.7rem;color:#444;">🔒</span>'
-                        : '<button data-row="' + i + '" style="padding:3px 10px;border-radius:4px;border:none;background:#ff9800;color:#000;font-size:0.7rem;cursor:pointer;font-weight:600;">Simpan</button>'
-                    ) +
+                (isReadOnly
+                    ? '<span style="font-size:0.7rem;color:#444;">🔒</span>'
+                    : '<button data-row="' + i + '" style="padding:3px 10px;border-radius:4px;border:none;background:#ff9800;color:#000;font-size:0.7rem;cursor:pointer;font-weight:600;">Simpan</button>'
+                ) +
                 '</td>' +
                 '</tr>'
         }).join('')
@@ -152,10 +155,10 @@ export default class TunggakanModule {
         // Bind tombol Simpan per baris
         tbody.querySelectorAll('button[data-row]').forEach(btn => {
             btn.addEventListener('click', async () => {
-                const row    = btn.closest('tr')
-                const id     = row.dataset.id
+                const row = btn.closest('tr')
+                const id = row.dataset.id
                 const inputs = row.querySelectorAll('input[data-field]')
-                const raw    = {}
+                const raw = {}
                 inputs.forEach(inp => {
                     const v = inp.value.replace(/[^\d.,-]/g, '').replace(',', '.')
                     raw[inp.dataset.field] = v === '' ? 0 : Number.parseFloat(v)
@@ -165,24 +168,24 @@ export default class TunggakanModule {
                 // Total (pal, tagihan_susulan) dan ratio_pct dihitung otomatis di backend
                 // (RtFactTunggakanService::hitungTotalPalTs & hitungRatio).
                 const values = {
-                    pal_berjalan:     raw.pal_berjalan ?? 0,
-                    pal_tunggakan:    raw.pal_tunggakan ?? 0,
-                    ts_berjalan:      raw.ts_berjalan ?? 0,
-                    ts_tunggakan:     raw.ts_tunggakan ?? 0,
+                    pal_berjalan: raw.pal_berjalan ?? 0,
+                    pal_tunggakan: raw.pal_tunggakan ?? 0,
+                    ts_berjalan: raw.ts_berjalan ?? 0,
+                    ts_tunggakan: raw.ts_tunggakan ?? 0,
                     jumlah_tunggakan: raw.jumlah_tunggakan ?? 0,
-                    pendapatan:       raw.pendapatan ?? 0,
+                    pendapatan: raw.pendapatan ?? 0,
                 }
 
                 btn.textContent = '⏳'
-                btn.disabled    = true
+                btn.disabled = true
                 try {
                     if (id) {
                         // Update existing record
                         const csrf = document.querySelector('meta[name="csrf-token"]')?.content
-                        const res  = await fetch(API + '/' + id, {
-                            method:  'PUT',
+                        const res = await fetch(API + '/' + id, {
+                            method: 'PUT',
                             headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
-                            body:    JSON.stringify(values),
+                            body: JSON.stringify(values),
                         })
                         if (!res.ok) throw new Error('PUT failed')
                     } else {
@@ -193,16 +196,16 @@ export default class TunggakanModule {
                             { tahun: this._tahun, bulan, tipe: 'realisasi', sumber: 'manual', ...values }
                         )
                     }
-                    btn.textContent      = '✓ OK'
+                    btn.textContent = '✓ OK'
                     btn.style.background = '#00ff88'
                     onChange()
                 } catch {
-                    btn.textContent      = '✗ Error'
+                    btn.textContent = '✗ Error'
                     btn.style.background = '#f44336'
                 } finally {
                     btn.disabled = false
                     setTimeout(() => {
-                        btn.textContent      = 'Simpan'
+                        btn.textContent = 'Simpan'
                         btn.style.background = '#ff9800'
                     }, 2000)
                 }

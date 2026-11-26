@@ -1,4 +1,4 @@
-import { renderEditTable, upsert, deleteByFilter, TAHUN_INI } from '../utils/CrudHelper.js'
+import { confirmAction, notify, renderEditTable, upsert, deleteByFilter, TAHUN_INI } from '../utils/CrudHelper.js'
 
 const BULAN_NAMA = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER']
 const API = '/api/v1/fact/p2tl'
@@ -18,17 +18,17 @@ export default class P2tlModule {
         const filtered = (state.bulan && state.bulan !== 'all')
             ? data.slice(0, Number.parseInt(state.bulan) + 1)
             : data
-        const labels = filtered.map(r => r.bulan)
+        const { labels, pemeriksaan, temuanPelanggan, temuanKwh, tagsus } = this._extractSeries(filtered)
 
         this.chart.make('chartP2tlTemuan', 'bar', labels, [
-            { label: 'Pemeriksaan', data: filtered.map(r => r.pemeriksaan),     backgroundColor: '#2196f3' },
-            { label: 'Temuan',      data: filtered.map(r => r.temuanPelanggan), backgroundColor: '#f44336' },
+            { label: 'Pemeriksaan', data: pemeriksaan,     backgroundColor: '#2196f3' },
+            { label: 'Temuan',      data: temuanPelanggan, backgroundColor: '#f44336' },
         ])
         this.chart.make('chartP2tlKwh', 'bar', labels, [
-            { label: 'Temuan kWh', data: filtered.map(r => r.temuanKwh), backgroundColor: '#ff9800' },
+            { label: 'Temuan kWh', data: temuanKwh, backgroundColor: '#ff9800' },
         ], v => v.toFixed(0) + ' kWh')
         this.chart.make('chartP2tlTagsus', 'bar', labels, [
-            { label: 'Tagsus (Rp)', data: filtered.map(r => r.tagsus), backgroundColor: '#00ff88' },
+            { label: 'Tagsus (Rp)', data: tagsus, backgroundColor: '#00ff88' },
         ], v => 'Rp ' + (v / 1_000_000_000).toFixed(2) + 'M')
 
         this._renderTemuanTable(filtered)
@@ -36,6 +36,18 @@ export default class P2tlModule {
         this._renderTagsusTable(filtered)
         this._renderDetailTable(filtered)
         this._renderEditTable(data)
+    }
+
+    _extractSeries(filtered) {
+        const labels = [], pemeriksaan = [], temuanPelanggan = [], temuanKwh = [], tagsus = []
+        for (const r of filtered) {
+            labels.push(r.bulan)
+            pemeriksaan.push(r.pemeriksaan)
+            temuanPelanggan.push(r.temuanPelanggan)
+            temuanKwh.push(r.temuanKwh)
+            tagsus.push(r.tagsus)
+        }
+        return { labels, pemeriksaan, temuanPelanggan, temuanKwh, tagsus }
     }
 
     initFilters(state, onChange) {
@@ -147,14 +159,16 @@ export default class P2tlModule {
             document.getElementById('btnBatalHapusP2tl')?.addEventListener('click', () => { if (modalHapus) modalHapus.style.display = 'none' })
             document.getElementById('btnKonfirmasiHapusP2tl')?.addEventListener('click', async () => {
                 const tahun = document.getElementById('hapusTahunP2tl')?.value
-                if (!confirm('Hapus data P2TL tahun ' + tahun + '? Tidak dapat dibatalkan.')) return
+                const ok = await confirmAction('Hapus Data P2TL?', `Hapus data P2TL tahun ${tahun}? Tidak dapat dibatalkan.`)
+                if (!ok) return
                 if (modalHapus) modalHapus.style.display = 'none'
                 try {
                     await deleteByFilter(API, { tahun })
+                    notify(`Data P2TL tahun ${tahun} berhasil dihapus`, 'success')
                     onChange()
                 } catch (e) {
                     console.error('Gagal menghapus data P2TL:', e)
-                    alert('Gagal menghapus data')
+                    notify('Gagal menghapus data', 'error')
                 }
             })
         }
@@ -180,7 +194,7 @@ export default class P2tlModule {
                         if (!res.ok) ok = false
                     } catch { ok = false }
                 }
-                alert(ok ? `Data P2TL tahun ${tahun} berhasil dibuat.` : 'Sebagian data gagal dibuat.')
+                notify(ok ? `Data P2TL tahun ${tahun} berhasil dibuat.` : 'Sebagian data gagal dibuat.', ok ? 'success' : 'warning')
                 this._tahun = tahun
                 state.tahun = tahun
                 onChange()

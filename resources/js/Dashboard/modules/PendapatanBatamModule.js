@@ -1,15 +1,7 @@
-import { renderEditTable, upsert, deleteByFilter, TAHUN_INI } from '../utils/CrudHelper.js'
+import { confirmAction, notify, renderEditTable, upsert, deleteByFilter, populateGroupedTarif, TAHUN_INI } from '../utils/CrudHelper.js'
 
 const API        = '/api/v1/fact/pendapatan'
 const BULAN_NAMA = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER']
-const GRUP_ORDER = ['S', 'R', 'B', 'I', 'P', 'M']
-const GRUP_LABEL = { S: 'Sosial', R: 'Rumah Tangga', B: 'Bisnis', I: 'Industri', P: 'Publik', M: 'Multiguna' }
-
-const getGrup = (t) => {
-    if (t === 'JUMLAH' || t.startsWith('JUMLAH-')) return '__JUMLAH__'
-    const m = t.match(/^([A-Z])/)
-    return m?.[1] ?? 'LAIN'
-}
 
 export default class PendapatanBatamModule {
     constructor(chart) {
@@ -32,48 +24,9 @@ export default class PendapatanBatamModule {
         const warning = document.getElementById('pendapatanWarning')
         if (warning) warning.style.display = data.is_fallback ? 'inline-block' : 'none'
 
-        const sel = document.getElementById('filterTarifPendapatan')
-       if (sel?.options.length === 0 && data.tarif) {
-    const optAll = document.createElement('option')
-    optAll.value = 'JUMLAH'; optAll.textContent = 'Semua'
-    sel.appendChild(optAll)
-
-
-            const grouped = {}
-            const jumlahItems = {}
-            data.tarif.forEach(t => {
-                if (t === 'JUMLAH') return
-                const key = getGrup(t)
-                if (key === '__JUMLAH__') {
-                    jumlahItems[t.replace('JUMLAH-', '')] = t
-                } else {
-                    const entry   = data.data[t]
-                    const golKode = entry?.golongan_kode ?? key
-                    const grpKey  = GRUP_LABEL[golKode] ? golKode : key
-                    if (!grouped[grpKey]) grouped[grpKey] = []
-                    grouped[grpKey].push(t)
-                }
-            })
-
-            GRUP_ORDER.forEach(key => {
-                if (!grouped[key]?.length && !jumlahItems[key]) return
-                const grp = document.createElement('optgroup')
-                grp.label = GRUP_LABEL[key] ?? key
-                ;(grouped[key] ?? []).forEach(t => {
-                    const opt = document.createElement('option')
-                    opt.value = t; opt.textContent = data.data[t]?.nama ?? t
-                    grp.appendChild(opt)
-                })
-                if (jumlahItems[key]) {
-                    const opt = document.createElement('option')
-                    opt.value = jumlahItems[key]; opt.textContent = jumlahItems[key]
-                    grp.appendChild(opt)
-                }
-                sel.appendChild(grp)
-            })
-
-            sel.value = state.tarif || 'JUMLAH'
-        }
+        populateGroupedTarif('filterTarifPendapatan', data.tarif, state.tarif || 'JUMLAH', {
+            dataMap: data.data,
+        })
 
         const tarif    = state.tarif || 'JUMLAH'
         const selected = data.data?.[tarif]
@@ -242,13 +195,15 @@ export default class PendapatanBatamModule {
             document.getElementById('btnKonfirmasiHapusPendapatan')?.addEventListener('click', async () => {
                 const tahun = document.getElementById('hapusTahunPendapatan')?.value
                 const tipe  = document.getElementById('hapusTipePendapatan')?.value
-                if (!confirm('Hapus data Pendapatan tahun ' + tahun + ' (' + tipe + ')? Tidak dapat dibatalkan.')) return
+                const ok = await confirmAction('Hapus Data Pendapatan?', `Hapus data Pendapatan tahun ${tahun} (${tipe})? Tidak dapat dibatalkan.`)
+                if (!ok) return
                 if (modalHapus) modalHapus.style.display = 'none'
                 try {
                     const params = tipe === 'semua' ? { tahun } : { tahun, tipe }
                     await deleteByFilter(API, params)
+                    notify(`Data Pendapatan tahun ${tahun} berhasil dihapus`, 'success')
                     onChange()
-                } catch { alert('Gagal menghapus data') }
+                } catch { notify('Gagal menghapus data', 'error') }
             })
         }
 
@@ -274,7 +229,7 @@ export default class PendapatanBatamModule {
                         if (!res.ok) ok = false
                     } catch { ok = false }
                 }
-                alert(ok ? `Data Pendapatan tahun ${tahun} berhasil dibuat.` : 'Sebagian data gagal dibuat.')
+                notify(ok ? `Data Pendapatan tahun ${tahun} berhasil dibuat.` : 'Sebagian data gagal dibuat.', ok ? 'success' : 'warning')
                 this._tahun = tahun
                 state.tahun = tahun
                 onChange()

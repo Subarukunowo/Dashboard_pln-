@@ -3,7 +3,12 @@
 @section('title', 'Manajemen Perangkat')
 
 @section('content_header')
-    <h1>Manajemen Perangkat</h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Manajemen Perangkat</h1>
+            <p class="text-sm text-slate-500 mb-0">Persetujuan, penolakan, dan pencabutan akses perangkat pengguna.</p>
+        </div>
+    </div>
 @stop
 
 @section('content')
@@ -52,9 +57,9 @@
                         @if($device->isPending())
                             <form method="POST" action="{{ route('admin.devices.approve', $device) }}" style="display:inline">
                                 @csrf
-                                <button class="btn btn-xs btn-success">✓ Approve</button>
+                                <button class="btn btn-xs btn-success"><i class="fas fa-check mr-1"></i>Approve</button>
                             </form>
-                            <button class="btn btn-xs btn-danger" data-toggle="modal" data-target="#rejectModal{{ $device->id }}">✗ Reject</button>
+                            <button class="btn btn-xs btn-danger" data-toggle="modal" data-target="#rejectModal{{ $device->id }}"><i class="fas fa-times mr-1"></i>Reject</button>
 
                             {{-- Modal Reject --}}
                             <div class="modal fade" id="rejectModal{{ $device->id }}">
@@ -78,7 +83,7 @@
 
                         @if($device->isApproved())
                             <form method="POST" action="{{ route('admin.devices.revoke', $device) }}" style="display:inline"
-                                  onsubmit="return confirm('Cabut akses perangkat ini?')">
+                                  onsubmit="return window.AppNotify ? window.AppNotify.confirmForm(this, 'Cabut Akses Perangkat?', 'Perangkat {{ addslashes($device->device_name) }} harus disetujui ulang untuk login kembali.', { danger: true, confirmText: 'Cabut Akses' }) : true">
                                 @csrf @method('DELETE')
                                 <button class="btn btn-xs btn-warning">Cabut</button>
                             </form>
@@ -93,4 +98,8 @@
     </div>
     <div class="card-footer">{{ $devices->links() }}</div>
 </div>
+@stop
+
+@section('js')
+    @include('admin.partials.alerts')
 @stop

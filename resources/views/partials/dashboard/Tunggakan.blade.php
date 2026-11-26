@@ -4,7 +4,7 @@
         <div style="display:flex; align-items:center; gap:10px;">
             <div class="card-title">{{ __('tunggakan.pendapatan_title') }}</div>
             <span id="tunggakanWarning" style="display:none; font-size:0.7rem; padding:4px 10px; border-radius:12px; background:rgba(var(--accent-orange-rgb),0.12); border:1px solid rgba(var(--accent-orange-rgb),0.3); color:var(--accent-orange);">
-                ⚠ Data ini merupakan data tahun lalu
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Data ini merupakan data tahun lalu
             </span>
         </div>
 
@@ -25,7 +25,7 @@
                 ＋ Buat Tahun Baru
             </button>
             <button id="btnHapusTunggakan" class="btn-action btn-action--delete">
-                🗑 Hapus Data
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Hapus Data
             </button>
         </div>
     </div>
@@ -75,7 +75,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <div class="card-title">{{ __('tunggakan.detail_title') }}</div>
         <span id="tunggakanEditWarning" style="display:none; font-size:0.7rem; padding:3px 8px; border-radius:10px; background:rgba(var(--accent-orange-rgb),0.12); border:1px solid rgba(var(--accent-orange-rgb),0.3); color:var(--accent-orange);">
-            🔒 Data tahun lalu — hanya bisa dilihat
+            <i class="fa-solid fa-lock" aria-hidden="true"></i> Data tahun lalu — hanya bisa dilihat
         </span>
     </div>
 

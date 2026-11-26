@@ -1,0 +1,98 @@
+/* ============================================================================
+   shadcn-tokens.css
+   Design tokens selaras shadcn/ui (Zinc/Slate Neutral + PLN Amber & Emerald)
+   Menjadi single source of truth untuk UI & Chart.js (ThemeChart.js).
+   ============================================================================ */
+
+:root {
+    --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 14px;
+
+    /* ── Surfaces (Dark Default — Zinc Neutral) ── */
+    --background:          #09090b;
+    --foreground:          #fafafa;
+    --card:                #111114;
+    --card-foreground:     #fafafa;
+    --popover:             #18181b;
+    --popover-foreground:  #fafafa;
+    --secondary:           #18181b;
+    --secondary-foreground:#e4e4e7;
+    --muted:               #27272a;
+    --muted-foreground:    #a1a1aa;
+    --accent:              #27272a;
+    --accent-foreground:   #fafafa;
+    --border:              rgba(255, 255, 255, 0.08);
+    --border-strong:       rgba(255, 255, 255, 0.14);
+    --input:               rgba(255, 255, 255, 0.12);
+    --ring:                #f59e0b;
+
+    /* ── Brand & Semantic ── */
+    --primary:             #f59e0b;
+    --primary-foreground:  #09090b;
+    --destructive:         #ef4444;
+    --destructive-rgb:     239, 68, 68;
+    --success:             #10b981;
+    --success-rgb:         16, 185, 129;
+    --info:                #38bdf8;
+    --info-rgb:            56, 189, 248;
+
+    /* ── Shadcn Chart Palette ── */
+    --chart-1:             #f59e0b; /* Amber 500 — PLN Target / Konsolidasi */
+    --chart-2:             #10b981; /* Emerald 500 — Realisasi / Positif */
+    --chart-3:             #38bdf8; /* Sky 400 — Pembanding / HJR */
+    --chart-4:             #a78bfa; /* Violet 400 — Kategori 4 */
+    --chart-5:             #fb7185; /* Rose 400 — Negatif / Tunggakan */
+    --chart-6:             #14b8a6; /* Teal 500 — Kategori 6 */
+    --chart-grid:          rgba(255, 255, 255, 0.06);
+
+    /* ── Shadows ── */
+    --shadow-sm:           0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md:           0 8px 24px -4px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+body.light-mode {
+    /* ── Surfaces (Light Mode — Slate Neutral) ── */
+    --background:          #f8fafc;
+    --foreground:          #09090b;
+    --card:                #ffffff;
+    --card-foreground:     #09090b;
+    --popover:             #ffffff;
+    --popover-foreground:  #09090b;
+    --secondary:           #f1f5f9;
+    --secondary-foreground:#1e293b;
+    --muted:               #f1f5f9;
+    --muted-foreground:    #64748b;
+    --accent:              #f1f5f9;
+    --accent-foreground:   #0f172a;
+    --border:              #e2e8f0;
+    --border-strong:       #cbd5e1;
+    --input:               #cbd5e1;
+    --ring:                #d97706;
+
+    /* ── Brand & Semantic (WCAG AA on light surface) ── */
+    --primary:             #d97706;
+    --primary-foreground:  #ffffff;
+    --destructive:         #dc2626;
+    --destructive-rgb:     220, 38, 38;
+    --success:             #059669;
+    --success-rgb:         5, 150, 105;
+    --info:                #0284c7;
+    --info-rgb:            2, 132, 199;
+
+    /* ── Shadcn Chart Palette (Light) ── */
+    --chart-1:             #d97706;
+    --chart-2:             #059669;
+    --chart-3:             #0284c7;
+    --chart-4:             #7c3aed;
+    --chart-5:             #e11d48;
+    --chart-6:             #0d9488;
+    --chart-grid:          rgba(15, 23, 42, 0.08);
+
+    --shadow-sm:           0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md:           0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+}

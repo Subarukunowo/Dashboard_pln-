@@ -3,8 +3,7 @@
 @section('title', 'Profile — PLN Commercial Dashboard')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/pages/profile.css') }}">
-<link rel="stylesheet" href="{{ asset('css/layouts/account-sidebar.css') }}">
+@vite(['resources/css/pages/profile.css', 'resources/css/pages/profile-modal.css', 'resources/css/layouts/account-sidebar.css'])
 @endpush
 
 @section('content')
@@ -217,7 +216,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/Dashboard/pages/profile.js') }}"></script>
+@vite(['resources/js/Dashboard/pages/profile.js'])
 <script>
 document.getElementById('accSidebarToggle')?.addEventListener('click', function () {
     document.getElementById('accountSidebar')?.classList.toggle('open');

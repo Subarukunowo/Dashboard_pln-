@@ -1,41 +1,35 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const notify = window.AppNotify;
+    if (!notify) return;
 
     @if(session('pending'))
-    Swal.fire({
-        icon: 'info',
-        title: 'Menunggu Persetujuan',
-        html: '<p style="color:#aaa;font-size:0.9rem">{{ session('pending') }}</p><small style="color:#666">Admin akan mengirim notifikasi email setelah perangkat disetujui.</small>',
-        confirmButtonColor: '#ff9800',
-        confirmButtonText: 'Mengerti',
-        background: '#1a1a1a',
-        color: '#fff',
-    });
+        notify.alert({
+            title: 'Menunggu Persetujuan',
+            text: '{{ addslashes(session('pending')) }}',
+            subtext: 'Admin akan mengirim notifikasi email setelah perangkat disetujui.',
+            variant: 'info',
+            confirmText: 'Mengerti',
+        });
     @endif
 
     @if(session('error'))
-    Swal.fire({
-        icon: 'error',
-        title: 'Akses Ditolak',
-        text: '{{ session('error') }}',
-        confirmButtonColor: '#f44336',
-        confirmButtonText: 'OK',
-        background: '#1a1a1a',
-        color: '#fff',
-    });
+        notify.alert({
+            title: 'Akses Ditolak',
+            text: '{{ addslashes(session('error')) }}',
+            variant: 'error',
+            danger: true,
+            confirmText: 'OK',
+        });
     @endif
 
     @if(session('success'))
-    Swal.fire({
-        icon: 'success',
-        title: 'Berhasil',
-        text: '{{ session('success') }}',
-        confirmButtonColor: '#00ff88',
-        confirmButtonText: 'OK',
-        background: '#1a1a1a',
-        color: '#fff',
-    });
+        notify.alert({
+            title: 'Berhasil',
+            text: '{{ addslashes(session('success')) }}',
+            variant: 'success',
+            confirmText: 'OK',
+        });
     @endif
-
 });
 </script>

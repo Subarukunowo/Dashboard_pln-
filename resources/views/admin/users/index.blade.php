@@ -3,7 +3,12 @@
 @section('title', 'Manajemen User')
 
 @section('content_header')
-    <h1>Manajemen User</h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Manajemen User</h1>
+            <p class="text-sm text-slate-500 mb-0">Kelola status akses, perangkat, dan keamanan 2FA pengguna.</p>
+        </div>
+    </div>
 @stop
 
 @section('content')
@@ -35,9 +40,13 @@
                         <span class="badge badge-info">{{ $user->devices_count ?? 0 }} perangkat</span>
                     </td>
                     <td>
-                        <span class="badge {{ $user->two_factor_enabled ? 'badge-success' : 'badge-secondary' }}">
-                            {{ $user->two_factor_enabled ? 'Aktif' : 'Belum' }}
-                        </span>
+                        @if($user->bypass_2fa)
+                            <span class="badge badge-info">Direct Admin (Tanpa 2FA)</span>
+                        @else
+                            <span class="badge {{ $user->two_factor_enabled ? 'badge-success' : 'badge-secondary' }}">
+                                {{ $user->two_factor_enabled ? 'Aktif' : 'Belum' }}
+                            </span>
+                        @endif
                     </td>
                     <td>
                         <span class="badge {{ $user->is_active ? 'badge-success' : 'badge-danger' }}">
@@ -53,8 +62,8 @@
                                 </button>
                             </form>
                             
-                            <form method="POST" action="{{ route('admin.users.reset2fa', $user) }}" 
-                                  onsubmit="return confirm('Reset 2FA user ini?')">
+                            <form method="POST" action="{{ route('admin.users.reset2fa', $user) }}"
+                                  onsubmit="return window.AppNotify ? window.AppNotify.confirmForm(this, 'Reset 2FA Pengguna?', '2FA dan semua perangkat milik {{ addslashes($user->name) }} akan direset.', { danger: true, confirmText: 'Reset 2FA' }) : true">
                                 @csrf
                                 <button class="btn btn-sm btn-danger" title="Reset Security">
                                     Reset 2FA

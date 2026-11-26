@@ -6,9 +6,8 @@
     @include('partials.layouts.Favicons')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/pages/historis.css') }}?v={{ filemtime(public_path('css/pages/historis.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/components/historis-components.css') }}?v={{ filemtime(public_path('css/components/historis-components.css')) }}">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/pages/historis.css', 'resources/css/pages/historis-sections.css', 'resources/css/components/historis-components.css', 'resources/css/components/historis-controls.css'])
 @endpush
 
 @section('content')
@@ -87,7 +86,7 @@
     <section class="card section-golongan" aria-labelledby="section-golongan-title">
         <div class="section-actions">
             <span id="section-golongan-title" class="hist-label">Golongan Tarif</span>
-            <span class="text-muted" style="font-size:0.72rem; margin-left:auto; color:#444;">
+            <span class="text-muted" style="font-size:0.74rem; margin-left:auto;">
                 Bisa pilih lebih dari satu
             </span>
         </div>
@@ -165,7 +164,6 @@
 
     {{-- SECTION 5: INPUT DATA BARU --}}
     <section class="card section-entry"
-             style="border-left: 3px solid var(--accent-green, #00ff88);"
              aria-labelledby="entry-title">
 
         <button type="button" id="entryToggleBtn" class="entry-toggle"
@@ -312,12 +310,8 @@
 @endsection
 
 @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
-            integrity="sha384-REPLACE_WITH_ACTUAL_SRI_HASH_FROM_JSDELIVR"
-            crossorigin="anonymous" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
-            integrity="sha512-REPLACE_WITH_ACTUAL_SRI_HASH_FROM_CDNJS"
-            crossorigin="anonymous"></script>
+            crossorigin="anonymous" defer></script>
     @vite([
         'resources/js/Dashboard/charts/HistorisChart.js',
         'resources/js/Dashboard/pages/HistorisEntry.js',

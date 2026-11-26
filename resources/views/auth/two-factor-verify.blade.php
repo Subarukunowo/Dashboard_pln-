@@ -8,29 +8,31 @@
         * { margin:0; padding:0; box-sizing:border-box; }
 
         body {
-            background:#121212;
-            color:#fff;
-            font-family:'Inter','Segoe UI',sans-serif;
+            background:#09090b;
+            color:#fafafa;
+            font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;
             display:flex;
             align-items:center;
             justify-content:center;
             min-height:100vh;
+            padding:20px;
         }
 
         .card {
-            background:#1a1a1a;
-            border:1px solid rgba(255,255,255,0.07);
-            border-radius:20px;
-            padding:52px 44px 44px;
+            background:#111114;
+            border:1px solid rgba(255,255,255,0.08);
+            box-shadow:0 20px 50px rgba(0,0,0,0.5);
+            border-radius:14px;
+            padding:44px 36px 36px;
             width:100%;
-            max-width:380px;
+            max-width:400px;
             text-align:center;
         }
 
         .lock-icon {
-            width:48px;
-            height:48px;
-            margin:0 auto 24px;
+            width:44px;
+            height:44px;
+            margin:0 auto 20px;
             display:block;
         }
 
@@ -38,57 +40,59 @@
             display:inline-block;
             font-size:11px;
             font-weight:600;
-            color:#ff9800;
-            letter-spacing:0.12em;
+            color:#f59e0b;
+            letter-spacing:0.1em;
             text-transform:uppercase;
-            margin-bottom:10px;
+            margin-bottom:8px;
         }
 
         h1 {
             font-size:1.25rem;
             font-weight:700;
-            color:#fff;
+            color:#fafafa;
             margin-bottom:6px;
         }
 
         .sub {
-            color:#555;
-            font-size:0.82rem;
+            color:#a1a1aa;
+            font-size:0.84rem;
             line-height:1.5;
-            margin-bottom:28px;
+            margin-bottom:24px;
         }
 
         .divider {
             border:none;
-            border-top:1px solid #222;
-            margin:0 0 28px;
+            border-top:1px solid rgba(255,255,255,0.08);
+            margin:0 0 24px;
         }
 
         /* OTP 6 kotak terpisah */
         .otp-group {
             display:flex;
-            gap:10px;
+            gap:8px;
             justify-content:center;
-            margin-bottom:28px;
+            margin-bottom:24px;
         }
 
         .otp-group input {
             width:44px;
             height:52px;
-            background:#111;
-            border:1px solid #2e2e2e;
-            border-radius:10px;
-            color:#fff;
-            font-size:1.4rem;
+            background:#09090b;
+            border:1px solid rgba(255,255,255,0.14);
+            border-radius:8px;
+            color:#fafafa;
+            font-size:1.35rem;
             font-weight:600;
+            font-variant-numeric:tabular-nums;
             text-align:center;
             outline:none;
-            transition:border-color .15s, background .15s;
+            transition:border-color .15s, background .15s, box-shadow .15s;
         }
 
         .otp-group input:focus {
-            border-color:#ff9800;
-            background:#1a1400;
+            border-color:#f59e0b;
+            box-shadow:0 0 0 2px rgba(245,158,11,0.2);
+            background:#18181b;
         }
 
         .sr-only {
@@ -119,30 +123,30 @@
 
         button[type="submit"] {
             width:100%;
-            background:#ff9800;
-            color:#0a0a0a;
+            background:#f59e0b;
+            color:#09090b;
             border:none;
-            border-radius:10px;
-            padding:13px;
+            border-radius:8px;
+            padding:12px;
             font-size:0.9rem;
             font-weight:700;
             cursor:pointer;
-            letter-spacing:0.03em;
+            letter-spacing:0.02em;
             transition:background .15s;
         }
 
-        button[type="submit"]:hover { background:#ffa726; }
+        button[type="submit"]:hover { background:#fbbf24; }
 
         .logout-link {
             display:block;
-            margin-top:20px;
-            color:#3a3a3a;
-            font-size:0.78rem;
+            margin-top:18px;
+            color:#a1a1aa;
+            font-size:0.8rem;
             text-decoration:none;
             transition:color .15s;
         }
 
-        .logout-link:hover { color:#666; }
+        .logout-link:hover { color:#fafafa; }
     </style>
 </head>
 <body>

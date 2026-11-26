@@ -1,4 +1,6 @@
-import { apiGet, apiPost, apiPut, apiDelete } from '@/Dashboard/utils/apiClient'
+import { apiGet, apiPost, apiDelete } from '@/Dashboard/utils/apiClient'
+import { confirmAction, notify } from '../utils/CrudHelper.js'
+import { renderJamNyalaSummaryTable, renderJamNyalaEditTable } from './jamnyala/JamNyalaTables.js'
 
 const COLORS      = ['#ff9800', '#00ff88', '#2196f3', '#e91e63', '#9c27b0', '#00bcd4']
 const BULAN_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']
@@ -97,18 +99,8 @@ export default class JamNyalaModule {
                    <th style="padding:10px; text-align:center; color:var(--accent-green);">Jam Nyala</th>`
         }
 
-        tbody.innerHTML = labels.map((bln, i) => {
-            const cells = datasets.map((ds, j) => {
-                const val = ds.data[i]
-                return `<td style="padding:8px 10px; text-align:center; color:${COLORS[j % COLORS.length]}; font-weight:500;">
-                    ${val !== null && val !== undefined ? val.toFixed(0) : '—'}
-                </td>`
-            }).join('')
-            return `<tr style="border-bottom:1px solid #333;">
-                <td style="padding:8px 10px; color:#888; font-size:0.75rem; text-align:center;">${bln}</td>
-                ${cells}
-            </tr>`
-        }).join('')
+        tbody.innerHTML = ''
+        renderJamNyalaSummaryTable(tbody, labels, datasets)
     }
 
     _initCrud(state, onChange) {
@@ -135,6 +127,8 @@ export default class JamNyalaModule {
             document.getElementById('btnKonfirmasiHapus')?.addEventListener('click', async () => {
                 const tahun = Number.parseInt(document.getElementById('hapusTahunJamNyala')?.value)
                 const tipe  = document.getElementById('hapusTipeJamNyala')?.value
+                const confirmed = await confirmAction('Hapus Data Jam Nyala?', `Hapus data Jam Nyala tahun ${tahun} (${tipe})? Tidak dapat dibatalkan.`)
+                if (!confirmed) return
                 if (modalHapus) modalHapus.style.display = 'none'
                 await this._hapusData(tahun, tipe)
                 await this._loadTahunTersedia()
@@ -166,10 +160,10 @@ export default class JamNyalaModule {
                 if (ok && result?.data) {
                     const { created, skipped, failed, total_kode } = result.data
                     let msg = `Tahun ${tahun} — Golongan: ${total_kode}, Baris baru: ${created}, Sudah ada: ${skipped}`
-                    if (failed > 0) msg += `\n⚠ GAGAL: ${failed} baris — cek log server untuk detail.`
-                    alert(msg)
+                    if (failed > 0) msg += ` (${failed} baris gagal)`
+                    notify(msg, failed > 0 ? 'warning' : 'success')
                 } else {
-                    alert('Gagal membuat data.')
+                    notify('Gagal membuat data.', 'error')
                 }
 
                 await this._loadTahunTersedia()
@@ -199,12 +193,13 @@ export default class JamNyalaModule {
         try {
             const res = await apiDelete(`/api/v1/fact/jam-nyala?${params}`)
             if (res.ok) {
-                alert(`Data tahun ${tahun} berhasil dihapus`)
+                notify(`Data tahun ${tahun} berhasil dihapus`, 'success')
             } else {
-                alert('Gagal menghapus data')
+                notify('Gagal menghapus data', 'error')
             }
         } catch (err) {
             console.error('Hapus gagal:', err)
+            notify('Gagal menghapus data', 'error')
         }
     }
 
@@ -341,78 +336,7 @@ export default class JamNyalaModule {
     _renderGolonganEditTable(detail) {
         const tbody = document.getElementById('jamNyalaSideTable')
         if (!tbody || !detail) return
-
-        tbody.innerHTML = BULAN_NAMES.map((nama, i) => {
-            const tVal = detail.target?.[i]
-            const rVal = detail.realisasi?.[i]
-            return `<tr style="border-bottom:1px solid #2a2a2a;" data-bulan="${i + 1}">
-                <td style="padding:8px 10px; font-size:0.8rem; color:#ccc;">${nama}</td>
-                <td style="padding:4px 6px; text-align:center;">
-                    <input type="number" data-tipe="target" data-bulan="${i + 1}"
-                        value="${tVal !== null && tVal !== undefined ? tVal : ''}" placeholder="—"
-                        style="width:110px; text-align:center; padding:5px 6px; border-radius:4px;
-                               border:1px solid #333; background:#1a1a1a; color:#ff9800; font-size:0.8rem;" />
-                </td>
-                <td style="padding:4px 6px; text-align:center;">
-                    <input type="number" data-tipe="realisasi" data-bulan="${i + 1}"
-                        value="${rVal !== null && rVal !== undefined ? rVal : ''}" placeholder="—"
-                        style="width:110px; text-align:center; padding:5px 6px; border-radius:4px;
-                               border:1px solid #333; background:#1a1a1a; color:#00ff88; font-size:0.8rem;" />
-                </td>
-                <td style="padding:4px 6px; text-align:center;">
-                    <button data-bulan="${i + 1}"
-                        style="padding:5px 14px; border-radius:4px; border:none; background:#ff9800;
-                               color:#000; font-size:0.75rem; cursor:pointer; font-weight:600;">
-                        Simpan
-                    </button>
-                </td>
-            </tr>`
-        }).join('')
-
-        tbody.removeEventListener('click', tbody._saveRowHandler)
-        tbody._saveRowHandler = async (e) => {
-            const btn = e.target.closest('button[data-bulan]')
-            if (!btn) return
-            const bulan = Number.parseInt(btn.dataset.bulan)
-            const row   = tbody.querySelector(`tr[data-bulan="${bulan}"]`)
-            const ids   = this.detailEdit?.ids?.[bulan - 1] ?? { target: null, realisasi: null }
-
-            btn.textContent = '⏳'; btn.disabled = true
-
-            let ok = true
-            for (const tipe of ['target', 'realisasi']) {
-                const input = row.querySelector(`input[data-tipe="${tipe}"]`)
-                const nilai = input.value === '' ? null : Number.parseFloat(input.value)
-                const id    = ids[tipe]
-
-                try {
-                    if (id) {
-                        const res = await apiPut(`/api/v1/fact/jam-nyala/${id}`, { nilai_jam: nilai })
-                        if (!res.ok) ok = false
-                    } else if (nilai !== null) {
-                        const res = await apiPost('/api/v1/fact/jam-nyala', {
-                            tahun: this.tahunEdit, bulan, tipe,
-                            golongan_kode: this.golonganEdit, nilai_jam: nilai,
-                            is_triwulan: 0, is_akumulasi: 0, sumber: 'manual',
-                        })
-                        if (!res.ok) ok = false
-                    }
-                } catch {
-                    ok = false
-                }
-            }
-
-            btn.disabled    = false
-            btn.textContent = ok ? '✓ OK' : '✗ Error'
-            btn.style.background = ok ? '#00ff88' : '#f44336'
-            setTimeout(() => { btn.textContent = 'Simpan'; btn.style.background = '#ff9800' }, 2000)
-
-            await this._loadDetailEdit()
-
-            if (ok && this._editState && this._editOnChange) {
-                await this._fetchAndRender(this.tahunEdit, 'realisasi', this._editState, this._editOnChange)
-            }
-        }
-        tbody.addEventListener('click', tbody._saveRowHandler)
+        this.detailEdit = detail
+        renderJamNyalaEditTable(tbody, this)
     }
 }

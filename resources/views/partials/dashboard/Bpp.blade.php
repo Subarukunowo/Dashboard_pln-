@@ -3,7 +3,7 @@
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <div class="card-title">{{ __('bpp.title') }}</div>
             <span id="bppFallbackWarning" style="display:none; font-size:0.7rem; padding:4px 10px; border-radius:12px; background:rgba(var(--accent-orange-rgb),0.12); border:1px solid rgba(var(--accent-orange-rgb),0.3); color:var(--accent-orange);">
-                ⚠ Data ini merupakan data tahun lalu
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Data ini merupakan data tahun lalu
             </span>
         </div>
 
@@ -32,10 +32,10 @@
                  Muat Data
             </button>
             <button id="btnBuatBpp" class="btn-action btn-action--create">
-                ✚ Buat Data
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Buat Data
             </button>
             <button id="btnHapusBpp" class="btn-action btn-action--delete">
-                🗑 Hapus Data
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Hapus Data
             </button>
         </div>
     </div>
@@ -75,7 +75,7 @@
     <div class="edit-section-label" style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
         <div class="card-title" style="margin:0;">Edit Data BPP</div>
         <span id="bppEditWarning" style="display:none; font-size:0.7rem; padding:3px 8px; border-radius:10px; background:rgba(var(--accent-orange-rgb),0.12); border:1px solid rgba(var(--accent-orange-rgb),0.3); color:var(--accent-orange);">
-            🔒 Data tahun lalu — hanya bisa dilihat
+            <i class="fa-solid fa-lock" aria-hidden="true"></i> Data tahun lalu — hanya bisa dilihat
         </span>
     </div>
     {{-- Tab bar BPP — di LUAR container scroll agar tidak terpotong --}}

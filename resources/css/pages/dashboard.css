@@ -55,12 +55,14 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 9px 16px;
+    margin: 2px 8px;
+    padding: 8px 10px;
+    border-radius: 7px;
     font-size: 0.78rem;
+    font-weight: 500;
     color: var(--text-dim);
     cursor: pointer;
-    border-left: 3px solid transparent;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
     user-select: none;
 }
 
@@ -70,9 +72,9 @@
 }
 
 .sidebar-item.active {
-    background: rgba(var(--accent-orange-rgb), 0.08);
+    background: rgba(var(--accent-orange-rgb), 0.12);
     color: var(--accent-orange);
-    border-left-color: var(--accent-orange);
+    font-weight: 600;
 }
 
 .sidebar-item svg        { flex-shrink: 0; opacity: 0.7; }
@@ -98,20 +100,17 @@
 .dash-content {
     flex: 1;
     min-width: 0;
-    padding: 30px;
+    padding: 24px 28px;
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: var(--accent-orange) var(--scrollbar-track);
+    scrollbar-color: var(--border-strong) transparent;
 }
 
 .dash-content::-webkit-scrollbar       { width: 6px; }
-.dash-content::-webkit-scrollbar-track {
-    background: var(--scrollbar-track);
-    border-radius: 10px;
-}
+.dash-content::-webkit-scrollbar-track { background: transparent; }
 .dash-content::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, var(--accent-orange), var(--accent-green));
-    border-radius: 10px;
+    background: var(--border-strong);
+    border-radius: 9999px;
 }
 
 /* ===== SECTION VISIBILITY ===== */
@@ -141,6 +140,50 @@ body.all-mode .dash-section > .card.col-6:not(.preview-card) {
 /* 3. Preview card tetap tampil */
 body.all-mode .dash-section > .card.preview-card {
     display: flex !important;
+    min-height: 330px;
+}
+
+/* Bento Grid pairing in "Tampilkan Semua" mode (desktop 12-col, avoids vertical 1-col stack) */
+@media (min-width: 1201px) {
+    body.all-mode [data-section-content="bpp"] > .card.preview-card,
+    body.all-mode [data-section-content="penjualan"] > .card.preview-card {
+        grid-column: span 6;
+    }
+
+    body.all-mode [data-section-content="goltarif"] > .card.preview-card:nth-of-type(1),
+    body.all-mode [data-section-content="pendapatan"] > .card.preview-card:nth-of-type(2) {
+        grid-column: span 5;
+    }
+
+    body.all-mode [data-section-content="goltarif"] > .card.preview-card:nth-of-type(2),
+    body.all-mode [data-section-content="pendapatan"] > .card.preview-card:nth-of-type(1) {
+        grid-column: span 7;
+    }
+
+    body.all-mode [data-section-content="rpkwh"] > .card.preview-card:first-of-type,
+    body.all-mode [data-section-content="pelanggan"] > .card.preview-card:first-of-type,
+    body.all-mode [data-section-content="kva"] > .card.preview-card:first-of-type,
+    body.all-mode [data-section-content="babin"] > .card.preview-card:first-of-type,
+    body.all-mode [data-section-content="tunggakan"] > .card.preview-card:first-of-type {
+        grid-column: span 7;
+    }
+
+    body.all-mode [data-section-content="rpkwh"] > .card.preview-card:not(:first-of-type),
+    body.all-mode [data-section-content="pelanggan"] > .card.preview-card:not(:first-of-type),
+    body.all-mode [data-section-content="kva"] > .card.preview-card:not(:first-of-type),
+    body.all-mode [data-section-content="babin"] > .card.preview-card:not(:first-of-type),
+    body.all-mode [data-section-content="tunggakan"] > .card.preview-card:not(:first-of-type) {
+        grid-column: span 5;
+    }
+
+    body.all-mode [data-section-content="losses"] > .card.preview-card,
+    body.all-mode [data-section-content="p2tl"] > .card.preview-card {
+        grid-column: span 6;
+    }
+
+    body.all-mode [data-section-content="jamnyala"] > .card.preview-card {
+        grid-column: span 12;
+    }
 }
 
 /* 4. Di dalam preview-card: sembunyikan tabel ringkasan, edit container, tabel detail */

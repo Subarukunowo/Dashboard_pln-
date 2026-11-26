@@ -3,8 +3,7 @@
 @section('title', 'Settings — PLN Commercial Dashboard')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/pages/settings.css') }}">
-<link rel="stylesheet" href="{{ asset('css/layouts/account-sidebar.css') }}">
+@vite(['resources/css/pages/settings.css', 'resources/css/layouts/account-sidebar.css'])
 @endpush
 
 @section('content')
@@ -213,7 +212,7 @@
                             <div class="setting-desc">
                                 Status:
                                 <strong style="color:{{ auth()->user()->two_factor_enabled ? 'var(--accent-green)' : '#ef4444' }}">
-                                    {{ auth()->user()->two_factor_enabled ? 'Aktif ✓' : 'Nonaktif' }}
+                                    {{ auth()->user()->two_factor_enabled ? 'Aktif' : 'Nonaktif' }}
                                 </strong>
                             </div>
                         </div>
@@ -247,7 +246,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/Dashboard/pages/settings.js') }}"></script>
+@vite(['resources/js/Dashboard/pages/settings.js'])
 <script>
 document.getElementById('accSidebarToggle')?.addEventListener('click', function () {
     document.getElementById('accountSidebar')?.classList.toggle('open');

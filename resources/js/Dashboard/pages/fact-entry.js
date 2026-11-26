@@ -240,58 +240,26 @@
         const { tableHead, tableBody } = DOM;
         if (!tableHead || !tableBody) return;
 
-        tableHead.innerHTML = `
-            <tr>
-                <th class="col-metrik">Metrik</th>
-                <th class="col-satuan">Satuan</th>
-                ${state.golongans.map(g => 
-                    `<th class="col-golongan">${g.nama}</th>`
-                ).join('')}
-            </tr>
-        `;
-
-        tableBody.innerHTML = CONFIG.metrics.map(metric => {
-            const existingRows = state.currentData[metric.kode] || [];
-            
-            return `
-                <tr>
-                    <td class="cell-metrik">${metric.nama}</td>
-                    <td class="cell-satuan">${metric.satuan}</td>
-                    ${state.golongans.map(gol => {
-                        const row = existingRows.find(r => r.golongan_kode === gol.kode);
-                        const value = row?.nilai ?? '';
-                        const hasValue = value !== '' && value !== null;
-                        
-                        return `
-                            <td class="cell-input">
-                                <input type="number"
-                                    step="any"
-                                    class="data-input ${hasValue ? 'has-value' : ''}"
-                                    data-metrik="${metric.kode}"
-                                    data-golongan="${gol.kode}"
-                                    value="${value}"
-                                    placeholder="0"
-                                    ${state.isLocked ? 'disabled' : ''}>
-                            </td>
-                        `;
-                    }).join('')}
-                </tr>
-            `;
-        }).join('');
+        tableHead.innerHTML = `<tr><th class="col-metrik">Metrik</th><th class="col-satuan">Satuan</th>${state.golongans.map(g => `<th class="col-golongan">${g.nama}</th>`).join('')}</tr>`;
+        tableBody.innerHTML = CONFIG.metrics.map(m => buildMetricRowHtml(m)).join('');
 
         document.querySelectorAll('.data-input').forEach(input => {
-            input.addEventListener('focus', function() {
-                this.style.borderColor = 'var(--accent-orange, #ff9800)';
-                this.style.background = '#252525';
-            });
-            input.addEventListener('blur', function() {
-                this.style.borderColor = '#333';
-                if (!this.value) this.style.background = '#1a1a1a';
-            });
-            input.addEventListener('input', function() {
-                this.classList.toggle('has-value', !!this.value);
-            });
+            input.addEventListener('focus', function() { this.style.borderColor = 'var(--accent-orange, #f59e0b)'; this.style.background = '#252525'; });
+            input.addEventListener('blur', function() { this.style.borderColor = '#333'; if (!this.value) this.style.background = '#1a1a1a'; });
+            input.addEventListener('input', function() { this.classList.toggle('has-value', !!this.value); });
         });
+    }
+
+    function buildMetricRowHtml(metric) {
+        const existingRows = state.currentData[metric.kode] || [];
+        const cells = state.golongans.map(gol => {
+            const row = existingRows.find(r => r.golongan_kode === gol.kode);
+            const value = row?.nilai ?? '';
+            const hasValue = value !== '' && value !== null;
+            return `<td class="cell-input"><input type="number" step="any" class="data-input ${hasValue ? 'has-value' : ''}" data-metrik="${metric.kode}" data-golongan="${gol.kode}" value="${value}" placeholder="0" ${state.isLocked ? 'disabled' : ''}></td>`;
+        }).join('');
+
+        return `<tr><td class="cell-metrik">${metric.nama}</td><td class="cell-satuan">${metric.satuan}</td>${cells}</tr>`;
     }
 
     function collectFormData() {

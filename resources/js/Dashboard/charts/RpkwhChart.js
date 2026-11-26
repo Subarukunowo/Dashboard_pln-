@@ -43,12 +43,19 @@ export default class RpkwhChart extends BaseChart {
      * @param {number|string} tahunLalu
      */
     renderKwhTargetRealisasi(data, akum, tahunIni, tahunLalu) {
-        this.make('chartTargetRealisasi', 'bar', LABELS, [
-            { label: `Target ${tahunLalu}`,    data: data.map(d => akum ? d.akumLalu          : d.targetLalu),       backgroundColor: '#555'    },
-            { label: `Realisasi ${tahunLalu}`, data: data.map(d => akum ? d.realisasiAkumLalu : d.realisasiLalu),    backgroundColor: '#2196f3' },
-            { label: `Target ${tahunIni}`,     data: data.map(d => akum ? d.akumIni           : d.targetIni),       backgroundColor: '#ff9800' },
-            { label: `Realisasi ${tahunIni}`,  data: data.map(d => akum ? d.realisasiAkumIni  : d.realisasiIni),    backgroundColor: '#00ff88' },
-        ], v => (v / 1_000_000).toFixed(2) + ' GWh')
+        const defs = [
+            { label: `Target ${tahunLalu}`,    field: akum ? 'akumLalu' : 'targetLalu',          color: '#555' },
+            { label: `Realisasi ${tahunLalu}`, field: akum ? 'realisasiAkumLalu' : 'realisasiLalu', color: '#2196f3' },
+            { label: `Target ${tahunIni}`,     field: akum ? 'akumIni' : 'targetIni',            color: '#ff9800' },
+            { label: `Realisasi ${tahunIni}`,  field: akum ? 'realisasiAkumIni' : 'realisasiIni', color: '#00ff88' },
+        ]
+        const datasets = defs.map(def => ({
+            label: def.label,
+            data: data.map(d => d[def.field]),
+            backgroundColor: def.color,
+        }))
+
+        this.make('chartTargetRealisasi', 'bar', LABELS, datasets, v => (v / 1_000_000).toFixed(2) + ' GWh')
     }
 
     /**

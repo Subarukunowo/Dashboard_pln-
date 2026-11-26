@@ -4,7 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — PLN Dashboard</title>
-    <link rel="stylesheet" href="{{ asset('css/pages/login.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite([
+        'resources/css/components/shadcn-tokens.css',
+        'resources/css/pages/login.css',
+        'resources/css/components/shadcn-notify.css',
+        'resources/js/Dashboard/components/ShadcnNotify.js',
+    ])
 </head>
 <body>
 
@@ -72,7 +80,11 @@
         </a>
 
         <div class="notice">
-            <strong>⚠ Akses terbatas.</strong> Hanya akun yang terdaftar dan diizinkan yang dapat mengakses dashboard ini.
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:5px;color:#f59e0b;" aria-hidden="true">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <strong>Akses terbatas.</strong> Hanya akun yang terdaftar dan diizinkan yang dapat mengakses dashboard ini.
         </div>
 
         <div class="footer">© PLN Batam · REVAS Division</div>

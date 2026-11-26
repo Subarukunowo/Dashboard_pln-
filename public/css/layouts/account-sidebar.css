@@ -8,15 +8,15 @@
 .account-layout {
     display: flex;
     min-height: calc(100vh - 56px);
-    background: #0f0f0f;
+    background: var(--background, #09090b);
 }
 
 /* ── Sidebar ── */
 .account-sidebar {
-    width: 220px;
+    width: 224px;
     flex-shrink: 0;
-    background: #161616;
-    border-right: 1px solid #222;
+    background: var(--card, #111114);
+    border-right: 1px solid var(--border, rgba(255,255,255,0.08));
     padding: 20px 0;
     position: sticky;
     top: 56px;
@@ -25,7 +25,7 @@
 }
 
 .account-sidebar::-webkit-scrollbar { width: 4px; }
-.account-sidebar::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 4px; }
+.account-sidebar::-webkit-scrollbar-thumb { background: var(--border-strong, rgba(255,255,255,0.14)); border-radius: 9999px; }
 
 /* User mini card at top of sidebar */
 .sidebar-user-card {
@@ -33,38 +33,38 @@
     align-items: center;
     gap: 0.65rem;
     padding: 0 14px 16px;
-    border-bottom: 1px solid #222;
+    border-bottom: 1px solid var(--border, rgba(255,255,255,0.08));
     margin-bottom: 8px;
 }
 .sidebar-user-avatar {
     width: 34px; height: 34px;
     border-radius: 50%;
     object-fit: cover;
-    border: 1.5px solid rgba(255,152,0,0.35);
+    border: 1.5px solid rgba(245,158,11,0.4);
     flex-shrink: 0;
 }
 .sidebar-user-name {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    color: #e0e0e0;
+    color: var(--foreground, #fafafa);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     line-height: 1.3;
 }
 .sidebar-user-role {
-    font-size: 0.65rem;
-    color: #555;
+    font-size: 0.68rem;
+    color: var(--muted-foreground, #a1a1aa);
     margin-top: 0.1rem;
 }
 
 /* Section label */
 .acc-section-label {
-    font-size: 0.6rem;
+    font-size: 0.62rem;
     font-weight: 700;
-    color: #3a3a3a;
+    color: var(--muted-foreground, #71717a);
     text-transform: uppercase;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.2px;
     padding: 10px 16px 5px;
 }
 
@@ -73,23 +73,25 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 9px 16px;
-    font-size: 0.78rem;
-    color: #606060;
+    margin: 2px 8px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted-foreground, #a1a1aa);
     cursor: pointer;
-    border-left: 3px solid transparent;
-    transition: all 0.15s;
+    transition: background-color 0.15s, color 0.15s;
     text-decoration: none;
     user-select: none;
 }
 .acc-sidebar-item:hover {
-    background: #1e1e1e;
-    color: #cccccc;
+    background: var(--muted, #1c1c21);
+    color: var(--foreground, #fafafa);
 }
 .acc-sidebar-item.active {
-    background: rgba(255,152,0,0.08);
-    color: #ff9800;
-    border-left-color: #ff9800;
+    background: rgba(245,158,11,0.12);
+    color: var(--primary, #f59e0b);
+    font-weight: 600;
 }
 .acc-sidebar-item i {
     font-size: 0.75rem;

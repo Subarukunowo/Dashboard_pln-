@@ -4,7 +4,7 @@
         <div style="display:flex; align-items:center; gap:10px;">
             <div class="card-title">{{ __('jamnyala.title') }}</div>
             <span id="jamNyalaWarning" style="display:none; font-size:0.7rem; padding:4px 10px; border-radius:12px; background:rgba(var(--accent-orange-rgb),0.12); border:1px solid rgba(var(--accent-orange-rgb),0.3); color:var(--accent-orange);">
-                ⚠ Data ini merupakan data tahun lalu
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Data ini merupakan data tahun lalu
             </span>
         </div>
 
@@ -28,10 +28,10 @@
                 ＋ Muat Data
             </button>
             <button id="btnBuatJamNyala" class="btn-action btn-action--create">
-                ✚ Buat Data
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Buat Data
             </button>
             <button id="btnHapusJamNyala" class="btn-action btn-action--delete">
-                🗑 Hapus Data
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Hapus Data
             </button>
         </div>
     </div>

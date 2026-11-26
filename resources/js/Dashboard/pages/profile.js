@@ -204,13 +204,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ── Toast helper ── */
     function toast(msg, icon = 'success') {
-        if (typeof Swal === 'undefined') {
-            alert(msg); return;
-        }
-        Swal.mixin({
-            toast: true, position: 'top-end',
-            showConfirmButton: false, timer: 2800, timerProgressBar: true,
-        }).fire({ icon, title: msg });
+        window.AppNotify?.toast(msg, icon, 2800);
     }
 
 });

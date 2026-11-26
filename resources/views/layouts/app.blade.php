@@ -80,6 +80,9 @@
 
     @include('partials.layouts.MetaConfig')
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
@@ -89,12 +92,16 @@
     @vite([
         'resources/css/app.css',
         'resources/css/layouts/navbar.css',
+        'resources/css/layouts/navbar-dropdown.css',
         'resources/css/pages/dashboard.css',
         'resources/css/pages/fact-entry.css',
+        'resources/css/pages/fact-entry-table.css',
         'resources/css/components/chatbot.css',
         'resources/css/components/app.css',
         'resources/css/components/custom-select.css',
         'resources/css/components/dashboard-buttons.css',
+        'resources/css/components/shadcn-notify.css',
+        'resources/js/Dashboard/components/ShadcnNotify.js',
     ])
 
     @stack('styles')
@@ -111,11 +118,12 @@
             });
         }
         var accents = {
-            orange: '#ff9800', green: '#00ff88', blue: '#3b82f6',
+            orange: '#f59e0b', green: '#10b981', blue: '#3b82f6',
             cyan:   '#06b6d4', violet:'#8b5cf6', rose: '#f43f5e'
         };
         var accent = localStorage.getItem('pln_accent') || 'orange';
         document.documentElement.style.setProperty('--accent-orange', accents[accent] || accents.orange);
+        document.documentElement.style.setProperty('--primary', accents[accent] || accents.orange);
         var fontSize = localStorage.getItem('pln_font');
         if (fontSize) document.documentElement.style.fontSize = fontSize + 'px';
         if (localStorage.getItem('pln_anim') === '0') {
@@ -127,10 +135,10 @@
     </script>
 
     <style>
-        html.light-mode-pre body          { background: #f0f2f5 !important; color: #1e293b !important; }
-        html.light-mode-pre .navbar       { background: #ffffff !important; border-color: #e2e8f0 !important; color: #1e293b !important; }
-        html.light-mode-pre .dash-sidebar { background: #1e293b !important; border-color: #334155 !important; }
-        html.light-mode-pre .dash-header  { background: #ffffff !important; border-color: #e2e8f0 !important; color: #0f172a !important; }
+        html.light-mode-pre body          { background: #f8fafc !important; color: #09090b !important; }
+        html.light-mode-pre .navbar       { background: #ffffff !important; border-color: #e2e8f0 !important; color: #09090b !important; }
+        html.light-mode-pre .dash-sidebar { background: #ffffff !important; border-color: #e2e8f0 !important; }
+        html.light-mode-pre .dash-header  { background: #ffffff !important; border-color: #e2e8f0 !important; color: #09090b !important; }
         .visually-hidden {
             position: absolute; width: 1px; height: 1px; padding: 0;
             margin: -1px; overflow: hidden; clip: rect(0,0,0,0);
@@ -256,9 +264,6 @@
         }
     })
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"
-            integrity="sha384-nLoOnA/BDh8A/jxqtckg4DumuCGOBYUnNJLZdQz/zfYNp3wcjGSoWTAzgko06G/2"
-            crossorigin="anonymous" defer></script>
 
     @yield('scripts')
     @stack('scripts')
@@ -327,27 +332,20 @@
         initDropdown('.lang-dropdown-btn', '.lang-dropdown-content');
 
         // ── Toast Notifications ───────────────────────────────────────────────
-        const Toast = Swal.mixin({
-            toast: true, position: 'top-end', showConfirmButton: false,
-            timer: 3000, timerProgressBar: true,
-            didOpen: toast => {
-                toast.addEventListener('mouseenter', Swal.stopTimer);
-                toast.addEventListener('mouseleave', Swal.resumeTimer);
-            }
-        });
-
-        @if(session('success'))
-            Toast.fire({ icon: 'success', title: '{{ addslashes(session('success')) }}' });
-        @endif
-        @if(session('error'))
-            Toast.fire({ icon: 'error',   title: '{{ addslashes(session('error')) }}' });
-        @endif
-        @if(session('warning'))
-            Toast.fire({ icon: 'warning', title: '{{ addslashes(session('warning')) }}' });
-        @endif
-        @if(session('pending'))
-            Toast.fire({ icon: 'info',    title: '{{ addslashes(session('pending')) }}' });
-        @endif
+        if (window.AppNotify) {
+            @if(session('success'))
+                window.AppNotify.toast('{{ addslashes(session('success')) }}', 'success');
+            @endif
+            @if(session('error'))
+                window.AppNotify.toast('{{ addslashes(session('error')) }}', 'error');
+            @endif
+            @if(session('warning'))
+                window.AppNotify.toast('{{ addslashes(session('warning')) }}', 'warning');
+            @endif
+            @if(session('pending'))
+                window.AppNotify.toast('{{ addslashes(session('pending')) }}', 'info');
+            @endif
+        }
     });
     </script>
 

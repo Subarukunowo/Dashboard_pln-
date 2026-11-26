@@ -71,11 +71,7 @@ function saveName() {
 
 /* ── Toast ── */
 function toast(msg, icon = 'success') {
-    if (typeof Swal === 'undefined') return;
-    Swal.mixin({
-        toast: true, position: 'top-end',
-        showConfirmButton: false, timer: 2500, timerProgressBar: true,
-    }).fire({ icon, title: msg });
+    window.AppNotify?.toast(msg, icon, 2600);
 }
 
 /* ── INIT ── */

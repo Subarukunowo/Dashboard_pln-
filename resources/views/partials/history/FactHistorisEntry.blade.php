@@ -4,7 +4,7 @@
 @section('title', 'Input Data Historis')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/pages/fact-entry.css') }}">
+    @vite(['resources/css/pages/fact-entry.css', 'resources/css/pages/fact-entry-table.css'])
 @endpush
 
 @section('content')
@@ -205,8 +205,10 @@
 @push('scripts')
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <script src="{{ asset('js/Dashboard/pages/HistorisEntry.js') }}?v={{ filemtime(public_path('js/Dashboard/pages/HistorisEntry.js')) }}"></script>
-    <script src="{{ asset('js/Dashboard/pages/excel-import.js') }}?v={{ filemtime(public_path('js/Dashboard/pages/excel-import.js')) }}"></script>
+    @vite([
+        'resources/js/Dashboard/pages/HistorisEntry.js',
+        'resources/js/Dashboard/pages/excel-import.js',
+    ])
 
     <script>
     // Toggle Import Panel

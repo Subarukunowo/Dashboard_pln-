@@ -1,0 +1,299 @@
+/* ============================================================================
+   shadcn-notify.css
+   Native Top-Layer <dialog> + popover="manual" Toast System (Shadcn / Sonner style)
+   ============================================================================ */
+
+.shadcn-toast-region {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 2147483647;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(380px, calc(100vw - 24px));
+    pointer-events: none;
+}
+
+.shadcn-toast {
+    position: relative;
+    inset: auto;
+    margin: 0;
+    padding: 13px 14px;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+    background: var(--popover, #18181b);
+    color: var(--popover-foreground, #fafafa);
+    box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    pointer-events: auto;
+    overflow: hidden;
+    font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    transition-behavior: allow-discrete;
+}
+
+.shadcn-toast[popover] {
+    inset: auto;
+    position: relative;
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+}
+
+.shadcn-toast:is(:popover-open, .\:popover-open, .is-open):where(:not([data-closing])) {
+    opacity: 1;
+}
+
+@starting-style {
+    .shadcn-toast:is(:popover-open, .\:popover-open, .is-open):where(:not([data-closing])) {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .shadcn-toast {
+        transform: translateY(-8px) scale(0.97);
+    }
+
+    .shadcn-toast:is(:popover-open, .\:popover-open, .is-open):where(:not([data-closing])) {
+        transform: translateY(0) scale(1);
+    }
+
+    @starting-style {
+        .shadcn-toast:is(:popover-open, .\:popover-open, .is-open):where(:not([data-closing])) {
+            transform: translateY(-8px) scale(0.97);
+        }
+    }
+}
+
+.shadcn-toast-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+}
+
+.shadcn-toast[data-variant="success"] .shadcn-toast-icon { color: var(--success, #10b981); background: rgba(16, 185, 129, 0.14); }
+.shadcn-toast[data-variant="error"] .shadcn-toast-icon   { color: var(--destructive, #ef4444); background: rgba(239, 68, 68, 0.14); }
+.shadcn-toast[data-variant="warning"] .shadcn-toast-icon { color: var(--primary, #f59e0b); background: rgba(245, 158, 11, 0.14); }
+.shadcn-toast[data-variant="info"] .shadcn-toast-icon    { color: var(--info, #38bdf8); background: rgba(56, 189, 248, 0.14); }
+
+.shadcn-toast-body {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.84rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.shadcn-toast-close {
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    color: var(--muted-foreground, #a1a1aa);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    line-height: 1;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.shadcn-toast-close:hover {
+    color: var(--popover-foreground, #fafafa);
+    background: var(--muted, #27272a);
+}
+
+.shadcn-toast-progress {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    transform-origin: left center;
+    background: var(--primary, #f59e0b);
+    opacity: 0.7;
+}
+
+.shadcn-toast[data-variant="success"] .shadcn-toast-progress { background: var(--success, #10b981); }
+.shadcn-toast[data-variant="error"] .shadcn-toast-progress   { background: var(--destructive, #ef4444); }
+.shadcn-toast[data-variant="info"] .shadcn-toast-progress    { background: var(--info, #38bdf8); }
+
+/* ===== MODAL DIALOG (<dialog>) ===== */
+dialog.shadcn-dialog {
+    margin: auto;
+    max-width: min(440px, calc(100vw - 32px));
+    width: 100%;
+    padding: 0;
+    border-radius: 14px;
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+    background: var(--card, #111114);
+    color: var(--card-foreground, #fafafa);
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.65);
+    font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    transition-behavior: allow-discrete;
+}
+
+dialog.shadcn-dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog.shadcn-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgba(9, 9, 11, 0);
+    backdrop-filter: blur(4px);
+    transition-property: background-color, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+}
+
+dialog.shadcn-dialog[open]:where(:not([data-closing])) {
+    opacity: 1;
+}
+
+dialog.shadcn-dialog[open]:where(:not([data-closing]))::backdrop {
+    background-color: rgba(9, 9, 11, 0.72);
+}
+
+@starting-style {
+    dialog.shadcn-dialog[open]:where(:not([data-closing])) {
+        opacity: 0;
+    }
+
+    dialog.shadcn-dialog[open]:where(:not([data-closing]))::backdrop {
+        background-color: rgba(9, 9, 11, 0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    dialog.shadcn-dialog {
+        transform: scale(0.95) translateY(6px);
+    }
+
+    dialog.shadcn-dialog[open]:where(:not([data-closing])) {
+        transform: scale(1) translateY(0);
+    }
+
+    @starting-style {
+        dialog.shadcn-dialog[open]:where(:not([data-closing])) {
+            transform: scale(0.95) translateY(6px);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shadcn-toast,
+    dialog.shadcn-dialog,
+    dialog.shadcn-dialog::backdrop {
+        transition-duration: 0.1s;
+    }
+}
+
+.shadcn-dialog-form {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.shadcn-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.shadcn-dialog-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.shadcn-dialog[data-variant="info"] .shadcn-dialog-badge    { color: var(--info, #38bdf8); background: rgba(56, 189, 248, 0.14); }
+.shadcn-dialog[data-variant="warning"] .shadcn-dialog-badge { color: var(--primary, #f59e0b); background: rgba(245, 158, 11, 0.14); }
+.shadcn-dialog[data-variant="danger"] .shadcn-dialog-badge  { color: var(--destructive, #ef4444); background: rgba(239, 68, 68, 0.14); }
+.shadcn-dialog[data-variant="success"] .shadcn-dialog-badge { color: var(--success, #10b981); background: rgba(16, 185, 129, 0.14); }
+
+.shadcn-dialog-title {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    margin: 0;
+    color: var(--card-foreground, #fafafa);
+}
+
+.shadcn-dialog-desc {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--muted-foreground, #a1a1aa);
+    margin: 4px 0 0;
+}
+
+.shadcn-dialog-sub {
+    font-size: 0.76rem;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-top: 6px;
+    display: block;
+}
+
+.shadcn-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.shadcn-btn {
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.shadcn-btn-cancel {
+    background: var(--secondary, #18181b);
+    color: var(--secondary-foreground, #e4e4e7);
+    border-color: var(--border-strong, rgba(255, 255, 255, 0.14));
+}
+
+.shadcn-btn-cancel:hover {
+    background: var(--muted, #27272a);
+}
+
+.shadcn-btn-primary {
+    background: var(--primary, #f59e0b);
+    color: var(--primary-foreground, #09090b);
+}
+
+.shadcn-btn-primary:hover {
+    opacity: 0.92;
+}
+
+.shadcn-btn-danger {
+    background: var(--destructive, #ef4444);
+    color: #ffffff;
+}
+
+.shadcn-btn-danger:hover {
+    opacity: 0.92;
+}

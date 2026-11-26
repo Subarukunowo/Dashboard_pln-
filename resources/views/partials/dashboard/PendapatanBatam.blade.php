@@ -72,10 +72,10 @@
                 ＋ Muat Data
             </button>
             <button id="btnBuatPendapatan" class="btn-action btn-action--create">
-                ✚ Buat Data
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Buat Data
             </button>
             <button id="btnHapusPendapatan" class="btn-action btn-action--delete">
-                🗑 Hapus Data
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Hapus Data
             </button>
         </div>
     </div>
@@ -99,7 +99,7 @@
     <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
         <div class="card-title" style="margin:0;">Edit Data</div>
         <span id="pendapatanEditWarning" style="display:none; font-size:0.7rem; padding:3px 8px; border-radius:10px; background:rgba(var(--accent-orange-rgb),0.12); border:1px solid rgba(var(--accent-orange-rgb),0.3); color:var(--accent-orange);">
-            🔒 Data tahun lalu — hanya bisa dilihat
+            <i class="fa-solid fa-lock" aria-hidden="true"></i> Data tahun lalu — hanya bisa dilihat
         </span>
     </div>
     <div id="pendapatanEditContainer" class="custom-scroll" style="width:100%; background:var(--bg-primary); border-radius:8px; border:1px solid var(--border-color); overflow-x:auto; overflow-y:auto; max-height:420px;"></div>

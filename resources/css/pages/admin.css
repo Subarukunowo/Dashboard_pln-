@@ -1,12 +1,55 @@
-/* Override ukuran logo sidebar AdminLTE */
-.main-sidebar .brand-link .brand-image {
-    height: 50px !important;  /* Tinggi fix */
-    width: auto !important;   /* Lebar otomatis (jangan dipaksa!) */
-    /* object-fit: contain; */ /* Opsional: kalau mau tetap pake width+height */
+/* AdminLTE Theme — Unified Plus Jakarta Sans & JetBrains Mono + Shadcn Slate/Amber */
+body,
+.content-wrapper,
+.main-sidebar,
+.main-header {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-/* Opsional: geser teks PLN biar lebih seimbang */
+.content-header h1,
+.card-title {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.main-sidebar .brand-link .brand-image {
+    height: 44px !important;
+    width: auto !important;
+}
+
 .main-sidebar .brand-link .brand-text {
     margin-left: 8px;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.small-box {
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.small-box .inner h3 {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+}
+
+.card {
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.table td,
+.table th {
+    font-variant-numeric: tabular-nums;
+}
+
+.badge {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 600;
+    letter-spacing: 0.01em;
 }

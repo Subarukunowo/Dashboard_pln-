@@ -1,85 +1,83 @@
 /* ============================================================
    dashboard-components.css
-   Reusable UI pieces — Unified Dark / Light Theme
+   Shadcn-aligned UI pieces — Unified Dark / Light Theme
    ============================================================ */
 
-/* ===== DESIGN TOKENS ===== */
+/* ===== DESIGN TOKENS (Aliased to shadcn-tokens.css) ===== */
 :root {
-    /* ── Backgrounds ── */
-    --bg-primary:        #121212;
-    --bg-secondary:      #1e1e1e;
-    --bg-sidebar:        #161616;
-    --surface-hover:     #2a2a2a;
-    --row-hover-bg:      #252525;
+    --bg-primary:        var(--background, #09090b);
+    --bg-secondary:      var(--card, #111114);
+    --bg-sidebar:        var(--card, #111114);
+    --surface-hover:     var(--muted, #27272a);
+    --row-hover-bg:      rgba(255, 255, 255, 0.03);
 
-    /* ── Borders ── */
-    --border-color:      #333333;
-    --border-sidebar:    #2a2a2a;
-    --input-border:      #444444;
+    --border-color:      var(--border, rgba(255, 255, 255, 0.08));
+    --border-sidebar:    var(--border, rgba(255, 255, 255, 0.08));
+    --input-border:      var(--input, rgba(255, 255, 255, 0.14));
 
-    /* ── Scrollbars ── */
-    --scrollbar-track:   #1a1a1a;
-    --scrollbar-sidebar: #333333;
+    --scrollbar-track:   transparent;
+    --scrollbar-sidebar: rgba(255, 255, 255, 0.14);
 
-    /* ── Text ── */
-    --text-primary:      #ffffff;
-    --text-secondary:    #888888;
-    --text-muted:        #444444;
-    --text-dim:          #666666;
-    --text-dim-hover:    #cccccc;
-    --input-text:        #ffffff;
+    --text-primary:      var(--foreground, #fafafa);
+    --text-secondary:    var(--muted-foreground, #a1a1aa);
+    --text-muted:        #71717a;
+    --text-dim:          #a1a1aa;
+    --text-dim-hover:    #fafafa;
+    --input-text:        var(--foreground, #fafafa);
 
-    /* ── Accents ── */
-    --accent-orange:       #ff9800;
-    --accent-orange-hover: #ffb74d;
-    --accent-orange-rgb:   255, 152, 0;
-    --accent-green:        #00ff88;
-    --accent-green-hover:  #69ffb0;
+    --accent-orange:       var(--primary, #f59e0b);
+    --accent-orange-hover: #fbbf24;
+    --accent-orange-rgb:   245, 158, 11;
+    --accent-green:        var(--success, #10b981);
+    --accent-green-hover:  #34d399;
 
-    /* ── Layout ── */
-    --gap:    20px;
+    --gap:    18px;
     --radius: 12px;
 }
 
-/* ===== LIGHT MODE OVERRIDES ===== */
 body.light-mode {
-    /* ── Backgrounds ── */
-    --bg-primary:        #f0f2f5;
-    --bg-secondary:      #ffffff;
-    --bg-sidebar:        #1e293b;
-    --surface-hover:     #f1f5f9;
+    --bg-primary:        var(--background, #f8fafc);
+    --bg-secondary:      var(--card, #ffffff);
+    --bg-sidebar:        #ffffff;
+    --surface-hover:     var(--muted, #f1f5f9);
     --row-hover-bg:      #f8fafc;
 
-    /* ── Borders ── */
     --border-color:      #e2e8f0;
-    --border-sidebar:    #334155;
+    --border-sidebar:    #e2e8f0;
     --input-border:      #cbd5e1;
 
-    /* ── Scrollbars ── */
-    --scrollbar-track:   #f1f5f9;
-    --scrollbar-sidebar: #475569;
+    --scrollbar-track:   transparent;
+    --scrollbar-sidebar: #cbd5e1;
 
-    /* ── Text ── */
-    --text-primary:      #1e293b;
-    --text-secondary:    #64748b;
-    --text-muted:        #94a3b8;
-    --text-dim:          #94a3b8;
-    --text-dim-hover:    #e2e8f0;
-    --input-text:        #1e293b;
+    --text-primary:      #09090b;
+    --text-secondary:    #475569;
+    --text-muted:        #64748b;
+    --text-dim:          #64748b;
+    --text-dim-hover:    #09090b;
+    --input-text:        #09090b;
 
-    /* ── Accents (lebih gelap agar kontras WCAG AA di bg putih) ── */
-    --accent-orange:       #ea580c;
-    --accent-orange-hover: #c2410c;
-    --accent-orange-rgb:   234, 88, 12;
-    --accent-green:        #16a34a;
-    --accent-green-hover:  #15803d;
+    --accent-orange:       #d97706;
+    --accent-orange-hover: #b45309;
+    --accent-orange-rgb:   217, 119, 6;
+    --accent-green:        #059669;
+    --accent-green-hover:  #047857;
 }
 
-/* ===== RESET MINIMAL ===== */
+/* ===== RESET & BROWSER SURFACES ===== */
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+}
+
+::selection {
+    background: rgba(var(--accent-orange-rgb), 0.24);
+    color: var(--text-primary);
+}
+
+:focus-visible {
+    outline: 2px solid var(--ring, var(--accent-orange));
+    outline-offset: 2px;
 }
 
 /* ===== ACCESSIBILITY UTILITIES ===== */
@@ -99,9 +97,10 @@ body.light-mode {
 body {
     background: var(--bg-primary);
     color: var(--text-primary);
-    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     line-height: 1.5;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* ===== GRID ===== */
@@ -115,14 +114,13 @@ body {
 
 .dashboard-grid > * { min-width: 0; }
 
-/* Stats row — same 12-col grid, auto height (no min-height constraint) */
 .stats-row {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     grid-auto-rows: auto;
     gap: var(--gap);
     align-items: stretch;
-    grid-column: 1 / -1; /* occupy full width inside dashboard-grid */
+    grid-column: 1 / -1;
     margin-bottom: 0;
 }
 
@@ -141,8 +139,7 @@ body {
     .dashboard-grid { grid-template-columns: repeat(8, 1fr); }
     .stats-row      { grid-template-columns: repeat(8, 1fr); }
     .col-12, .full-width, .col-9, .col-8, .double-column { grid-column: span 8; }
-    .col-6 { grid-column: span 4; }
-    .col-4, .col-3 { grid-column: span 4; }
+    .col-6, .col-4, .col-3 { grid-column: span 4; }
 }
 
 @media (max-width: 768px) {
@@ -151,46 +148,62 @@ body {
     [class*="col-"], .double-column, .full-width { grid-column: span 1; }
 }
 
-/* ===== CARD ===== */
+/* ===== CARD (Shadcn Card Surface) ===== */
 .card {
     background: var(--bg-secondary);
     border-radius: var(--radius);
     padding: 20px;
     border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;
     height: 100%;
-    transition: background-color 0.3s ease, border-color 0.3s ease;
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.2s ease;
 }
 
 .card-title {
-    color: var(--text-secondary);
-    font-size: 0.75rem;
-    font-weight: 700;
-    margin-bottom: 15px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
     flex-shrink: 0;
 }
 
 .card:has(.stat-value) {
-    min-height: 140px;
+    min-height: 124px;
+    padding: 18px 20px;
+    justify-content: space-between;
     contain: layout style;
 }
 
-/* ===== STATS ===== */
-.stat-value  {
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: var(--accent-orange);
-    transition: color 0.3s ease;
+.card:has(.stat-value) .card-title {
+    color: var(--text-secondary) !important;
+    font-size: 0.72rem !important;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px !important;
+}
+
+/* ===== STATS (Tabular Numerals) ===== */
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    transition: color 0.25s ease;
 }
 
 .stat-change {
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
     color: var(--accent-green);
-    transition: color 0.3s ease;
+    transition: color 0.25s ease;
 }
 
 /* ===== CHART ===== */
@@ -201,32 +214,19 @@ body {
     min-height: 300px;
     width: 100%;
     contain: layout style paint;
-    background: linear-gradient(
-        90deg,
-        var(--bg-secondary) 25%,
-        var(--surface-hover) 50%,
-        var(--bg-secondary) 75%
-    );
-    background-size: 200% 100%;
-    animation: chart-shimmer 1.5s infinite;
+    background: var(--bg-secondary);
+    border-radius: 8px;
 }
 
 .chart-wrapper.ready,
 .chart-container.ready {
     background: var(--bg-secondary);
-    animation: none;
-}
-
-@keyframes chart-shimmer {
-    0%   { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
 }
 
 canvas {
     display: block;
     width: 100% !important;
     height: 100% !important;
-    image-rendering: crisp-edges;
     contain: layout style paint;
 }
 
@@ -235,68 +235,86 @@ canvas {
     .chart-container { height: 250px; min-height: 250px; }
 }
 
-/* ===== TABLE ===== */
-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+/* ===== TABLE (Shadcn Data Table) ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
 
 th {
-    background: var(--surface-hover);
+    background: var(--secondary, var(--surface-hover));
     color: var(--text-secondary);
-    padding: 10px 6px;
+    padding: 10px 10px;
     text-align: center;
     font-weight: 600;
     text-transform: uppercase;
-    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    font-size: 0.7rem;
+    border-bottom: 1px solid var(--border-color);
     position: sticky;
     top: 0;
     z-index: 1;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 td {
-    padding: 7px 6px;
+    padding: 8px 10px;
     text-align: right;
-    border-bottom: 1px solid var(--surface-hover);
-    transition: border-color 0.3s ease;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    transition: border-color 0.2s ease, background-color 0.15s ease;
 }
 
-td:first-child { text-align: left; color: var(--text-secondary); }
-tr:hover { background: var(--row-hover-bg); transition: background-color 0.2s ease; }
+td:first-child {
+    text-align: left;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
 
-/* ===== CUSTOM SCROLLBAR ===== */
+tbody tr:hover {
+    background: var(--row-hover-bg);
+}
+
+/* ===== CUSTOM SCROLLBAR (Minimalist Neutral) ===== */
 .custom-scroll {
     scrollbar-width: thin;
-    scrollbar-color: var(--accent-orange) var(--scrollbar-track);
+    scrollbar-color: var(--border-strong) transparent;
 }
 
 .custom-scroll::-webkit-scrollbar        { width: 6px; height: 6px; }
-.custom-scroll::-webkit-scrollbar-track  { background: var(--scrollbar-track); border-radius: 10px; }
+.custom-scroll::-webkit-scrollbar-track  { background: transparent; }
 .custom-scroll::-webkit-scrollbar-thumb  {
-    background: linear-gradient(180deg, var(--accent-orange), var(--accent-green));
-    border-radius: 10px;
-    border: 1px solid var(--scrollbar-track);
+    background: var(--border-strong);
+    border-radius: 9999px;
 }
 .custom-scroll::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, var(--accent-orange-hover), var(--accent-green-hover));
+    background: var(--text-muted);
 }
-.custom-scroll::-webkit-scrollbar-corner { background: var(--scrollbar-track); }
+.custom-scroll::-webkit-scrollbar-corner { background: transparent; }
 
 /* ===== FILTERS ===== */
-.filters { display: flex; gap: 10px; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 select {
     background: var(--bg-secondary);
     color: var(--input-text);
     border: 1px solid var(--input-border);
-    padding: 8px 15px;
-    border-radius: 5px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm, 6px);
+    font-family: inherit;
+    font-size: 0.78rem;
     outline: none;
     cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+select:hover {
+    border-color: var(--text-muted);
 }
 
 /* ===== REDUCED MOTION ===== */
 @media (prefers-reduced-motion: reduce) {
-    .chart-wrapper,
-    .chart-container { animation: none; }
-    *, *::before, *::after { transition: none !important; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
 }

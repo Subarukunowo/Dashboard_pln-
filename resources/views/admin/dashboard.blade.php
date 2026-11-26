@@ -3,7 +3,15 @@
 @section('title', 'Admin Dashboard')
 
 @section('content_header')
-    <h1>Dashboard Admin</h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Dashboard Admin</h1>
+            <p class="text-sm text-slate-500 mb-0">Ringkasan pengguna, perangkat terotorisasi, dan log aktivitas sistem.</p>
+        </div>
+        <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white no-underline shadow-sm hover:bg-slate-800">
+            <i class="fas fa-chart-line"></i> Buka Dashboard Analitik
+        </a>
+    </div>
 @stop
 
 {{-- ✅ FAVICON + CUSTOM CSS --}}
@@ -14,8 +22,6 @@
     <link rel="shortcut icon" href="{{ asset('assets/favicons/favicon.ico') }}?v={{ time() }}" />
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/favicons/apple-touch-icon.png') }}?v={{ time() }}" />
     <link rel="manifest" href="{{ asset('assets/favicons/site.webmanifest') }}?v={{ time() }}" />
-    
-    <link rel="stylesheet" href="{{ asset('css/pages/admin.css') }}">
 @endpush
 
 @section('content')

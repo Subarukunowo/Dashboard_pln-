@@ -1,12 +1,32 @@
-/* Override ukuran logo sidebar AdminLTE */
+/* AdminLTE overrides — Shadcn Zinc/Slate + PLN Amber Craft */
 .main-sidebar .brand-link .brand-image {
-    height: 50px !important;  /* Tinggi fix */
-    width: auto !important;   /* Lebar otomatis (jangan dipaksa!) */
-    /* object-fit: contain; */ /* Opsional: kalau mau tetap pake width+height */
+    height: 44px !important;
+    width: auto !important;
 }
 
-/* Opsional: geser teks PLN biar lebih seimbang */
 .main-sidebar .brand-link .brand-text {
     margin-left: 8px;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.content-wrapper {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+
+.card {
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.small-box {
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.table td,
+.table th {
+    font-variant-numeric: tabular-nums;
 }

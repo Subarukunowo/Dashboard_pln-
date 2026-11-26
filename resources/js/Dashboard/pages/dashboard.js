@@ -1,76 +1,41 @@
-import BppModule              from '../modules/BppModule.js'
-import PenjualanModule        from '../modules/PenjualanModule.js'
-import PendapatanBatamService from '../services/PendapatanBatamService.js'
-import GolTarifBatamService   from '../services/GolTarifBatamService.js'
-import RpkwhService           from '../services/RpkwhService.js'
-import PelangganService       from '../services/PelangganService.js'
-import KvaService             from '../services/KvaService.js'
-import BabinService           from '../services/BabinService.js'
-import JamNyalaService        from '../services/JamNyalaService.js'
-import LossesService          from '../services/LossesService.js'
-import TunggakanService       from '../services/TunggakanService.js'
-import P2tlService            from '../services/P2tlService.js'
+import BppModule             from '../modules/BppModule.js'
+import PenjualanModule       from '../modules/PenjualanModule.js'
+import PendapatanBatamModule from '../modules/PendapatanBatamModule.js'
+import GolTarifBatamModule   from '../modules/GolTarifBatamModule.js'
+import RpkwhModule           from '../modules/RpkwhModule.js'
+import PelangganModule       from '../modules/PelangganModule.js'
+import KvaModule             from '../modules/KvaModule.js'
+import BabinModule           from '../modules/BabinModule.js'
+import JamNyalaModule        from '../modules/JamNyalaModule.js'
+import LossesModule          from '../modules/LossesModule.js'
+import TunggakanModule       from '../modules/TunggakanModule.js'
+import P2tlModule            from '../modules/P2tlModule.js'
+import ChatbotModule         from '../modules/ChatbotModule.js'
 
-import PendapatanBatamModule  from '../modules/PendapatanBatamModule.js'
-import GolTarifBatamModule    from '../modules/GolTarifBatamModule.js'
-import RpkwhModule            from '../modules/RpkwhModule.js'
-import PelangganModule        from '../modules/PelangganModule.js'
-import KvaModule              from '../modules/KvaModule.js'
-import BabinModule            from '../modules/BabinModule.js'
-import JamNyalaModule         from '../modules/JamNyalaModule.js'
-import LossesModule           from '../modules/LossesModule.js'
-import TunggakanModule        from '../modules/TunggakanModule.js'
-import P2tlModule             from '../modules/P2tlModule.js'
-import ChatbotModule          from '../modules/ChatbotModule.js'
+import FactChartService      from '../services/FactChartService.js'
+import RpkwhService          from '../services/RpkwhService.js'
+import PelangganService      from '../services/PelangganService.js'
+import TunggakanService      from '../services/TunggakanService.js'
 
-import PendapatanBatamChart   from '../charts/PendapatanBatamChart.js'
-import GolTarifBatamChart     from '../charts/GolTarifBatamChart.js'
-import RpkwhChart             from '../charts/RpkwhChart.js'
-import PelangganChart         from '../charts/PelangganChart.js'
-import KvaChart               from '../charts/KvaChart.js'
-import BabinChart             from '../charts/BabinChart.js'
-import JamNyalaChart          from '../charts/JamNyalaChart.js'
-import LossesChart            from '../charts/LossesChart.js'
-import TunggakanChart         from '../charts/TunggakanChart.js'
-import P2tlChart              from '../charts/P2tlChart.js'
-import { initStats }          from '../layout/UpdateStats.js'
-import { onThemeChange }      from '../utils/ThemeChart.js'
-import CustomSelect           from '../components/CustomSelect.js'
+import BaseChart             from '../charts/BaseChart.js'
+import PendapatanBatamChart  from '../charts/PendapatanBatamChart.js'
+import GolTarifBatamChart    from '../charts/GolTarifBatamChart.js'
+import RpkwhChart            from '../charts/RpkwhChart.js'
+import BabinChart            from '../charts/BabinChart.js'
+
+import { initStats }         from '../layout/UpdateStats.js'
+import { onThemeChange }     from '../utils/ThemeChart.js'
+import CustomSelect          from '../components/CustomSelect.js'
 
 const CURRENT_YEAR = new Date().getFullYear()
+const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+const STAT_SECTIONS = new Set([
+    'bpp', 'losses', 'penjualan', 'babin', 'jamnyala', 'goltarif',
+    'pendapatan', 'rpkwh', 'pelanggan', 'kva', 'tunggakan', 'p2tl',
+])
 
 class Dashboard {
     constructor() {
-        const labels = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']
-
-        this.bppModule       = new BppModule()
-        this.penjualanModule = new PenjualanModule(null, labels)
-
-        this.pendapatanService = new PendapatanBatamService()
-        this.golTarifService   = new GolTarifBatamService()
-        this.rpkwhService      = new RpkwhService()
-        this.pelangganService  = new PelangganService()
-        this.kvaService        = new KvaService()
-        this.babinService      = new BabinService()
-        this.jamNyalaService   = new JamNyalaService()
-        this.lossesService     = new LossesService()
-        this.tunggakanService  = new TunggakanService()
-        this.p2tlService       = new P2tlService()
-
-        this.pendapatanModule = new PendapatanBatamModule(new PendapatanBatamChart())
-        this.golTarifModule   = new GolTarifBatamModule(new GolTarifBatamChart())
-        this.rpkwhModule      = new RpkwhModule(new RpkwhChart(), this.rpkwhService)
-        this.pelangganModule  = new PelangganModule(new PelangganChart(), this.pelangganService)
-        this.kvaModule        = new KvaModule(new KvaChart())
-        this.babinModule = new BabinModule(
-            new BabinChart(),
-            (tahun) => this.babinService.getData(tahun)
-        )
-        this.jamNyalaModule   = new JamNyalaModule(new JamNyalaChart())
-        this.lossesModule     = new LossesModule(new LossesChart())
-        this.tunggakanModule  = new TunggakanModule(new TunggakanChart(), this.tunggakanService)
-        this.p2tlModule       = new P2tlModule(new P2tlChart())
-
         this.state = {
             global    : { month: 'all', year: String(CURRENT_YEAR) },
             bpp       : { type: 'BPP PEMBANGKIT', month: 'all', year: CURRENT_YEAR },
@@ -87,7 +52,95 @@ class Dashboard {
             p2tl      : { bulan: 'all' },
         }
 
-        this.chatbot = new ChatbotModule()
+        const rpkwhService     = new RpkwhService()
+        const pelangganService = new PelangganService()
+        const tunggakanService = new TunggakanService()
+        const babinService     = new FactChartService('/api/chart/babin', { params: { metrik: 'kwh' } })
+
+        this.bppModule       = new BppModule()
+        this.penjualanModule = new PenjualanModule(null, MONTH_LABELS)
+        this.chatbot         = new ChatbotModule()
+
+        this.chartModules = [
+            {
+                key: 'pendapatan',
+                service: new FactChartService('/api/chart/pendapatan'),
+                module: new PendapatanBatamModule(new PendapatanBatamChart()),
+                state: this.state.pendapatan,
+                monthKey: 'bulan', monthSelectId: 'filterBulanPendapatan',
+            },
+            {
+                key: 'golTarif',
+                service: new FactChartService('/api/chart/pendapatan'),
+                module: new GolTarifBatamModule(new GolTarifBatamChart()),
+                state: this.state.golTarif,
+                monthKey: 'bulanRealisasi', monthSelectId: 'filterBulanRealisasiGol',
+            },
+            {
+                key: 'rpkwh',
+                service: rpkwhService,
+                module: new RpkwhModule(new RpkwhChart(), rpkwhService),
+                state: this.state.rpkwh,
+                monthKey: 'bulan', monthSelectId: 'filterBulanRpkwh',
+            },
+            {
+                key: 'pelanggan',
+                service: pelangganService,
+                module: new PelangganModule(new BaseChart(), pelangganService),
+                state: this.state.pelanggan,
+                monthKey: 'bulan', monthSelectId: 'filterBulanPelanggan', numericMonth: true,
+            },
+            {
+                key: 'kva',
+                service: new FactChartService('/api/chart/kva', { params: (tahun) => ({ tahun_lalu: tahun - 1 }) }),
+                module: new KvaModule(new BaseChart()),
+                state: this.state.kva,
+                monthKey: 'bulan', monthSelectId: 'filterBulanKva', numericMonth: true,
+            },
+            {
+                key: 'babin',
+                service: babinService,
+                module: new BabinModule(new BabinChart(), (tahun) => babinService.getData(tahun)),
+                state: this.state.babin,
+                monthKey: 'bulan', monthSelectId: 'filterBulanBabin',
+                yearKey: 'tahun', yearSelectId: 'filterTahunBabin',
+            },
+            {
+                key: 'jamNyala',
+                service: new FactChartService('/api/chart/jam-nyala', { params: { tipe: 'realisasi' } }),
+                module: new JamNyalaModule(new BaseChart()),
+                state: this.state.jamNyala,
+                monthKey: 'bulan', monthSelectId: 'filterBulanJamNyala',
+                yearKey: 'tahun', yearSelectId: 'muatTahunJamNyala',
+            },
+            {
+                key: 'losses',
+                service: new FactChartService('/api/chart/losses', { params: { tipe: 'realisasi' } }),
+                module: new LossesModule(new BaseChart()),
+                state: this.state.losses,
+                monthKey: 'bulan', monthSelectId: 'filterBulanLosses',
+                yearKey: 'tahun',
+            },
+            {
+                key: 'tunggakan',
+                service: tunggakanService,
+                module: new TunggakanModule(new BaseChart(), tunggakanService),
+                state: this.state.tunggakan,
+                monthKey: 'bulan', monthSelectId: 'filterBulanTunggakan',
+                yearKey: 'tahun',
+            },
+            {
+                key: 'p2tl',
+                service: new FactChartService('/api/chart/p2tl', {
+                    params: { tipe: 'realisasi' },
+                    transform: (result) => result?.data?.data ?? null,
+                }),
+                module: new P2tlModule(new BaseChart()),
+                state: this.state.p2tl,
+                monthKey: 'bulan', monthSelectId: 'filterBulanP2tl',
+                yearKey: 'tahun',
+            },
+        ]
     }
 
     async init() {
@@ -95,9 +148,7 @@ class Dashboard {
         this._initClock()
         this._initGlobalFilters()
 
-        // Upgrade semua <select> ke custom dropdown
         CustomSelect.initAll()
-
         document.getElementById('dashboardLayout')?.classList.add('loaded')
 
         this.bppModule.load(this.state.bpp.year).then(() => {
@@ -114,133 +165,62 @@ class Dashboard {
     }
 
     _loadAllModules() {
-        // JamNyalaModule butuh init() eksplisit untuk load daftar golongan
-        // (beda dari module lain yang datanya di-load lewat render() via fetcher).
-        // state & callback dioper supaya chart utama ikut refresh setelah simpan di Edit Data.
-        this.jamNyalaModule.init(this.state.jamNyala, () => this.jamNyalaModule.render(this.jamNyalaData, this.state.jamNyala))
+        const jamNyalaEntry = this.chartModules.find(e => e.key === 'jamNyala')
+        jamNyalaEntry?.module.init(
+            jamNyalaEntry.state,
+            () => jamNyalaEntry.module.render(jamNyalaEntry.data, jamNyalaEntry.state)
+        )
 
-        const configs = [
-            { key: 'pendapatanData', fetcher: () => this.pendapatanService.getData(), module: this.pendapatanModule, state: this.state.pendapatan },
-            { key: 'golTarifData',   fetcher: () => this.golTarifService.getData(),   module: this.golTarifModule,   state: this.state.golTarif },
-            { key: 'rpkwhData',      fetcher: () => this.rpkwhService.getData(),      module: this.rpkwhModule,      state: this.state.rpkwh },
-            { key: 'pelangganData',  fetcher: () => this.pelangganService.getData(),  module: this.pelangganModule,  state: this.state.pelanggan },
-            { key: 'kvaData',        fetcher: () => this.kvaService.getData(),        module: this.kvaModule,        state: this.state.kva },
-            { key: 'babinData',      fetcher: () => this.babinService.getData(),      module: this.babinModule,      state: this.state.babin },
-            { key: 'jamNyalaData',   fetcher: () => this.jamNyalaService.getData(),   module: this.jamNyalaModule,   state: this.state.jamNyala },
-            { key: 'lossesData',     fetcher: () => this.lossesService.getData(),     module: this.lossesModule,     state: this.state.losses },
-            { key: 'tunggakanData',  fetcher: () => this.tunggakanService.getData(),  module: this.tunggakanModule,  state: this.state.tunggakan },
-            { key: 'p2tlData',       fetcher: () => this.p2tlService.getData(),       module: this.p2tlModule,       state: this.state.p2tl },
-        ]
-
-        configs.forEach(cfg => {
-            cfg.fetcher()
+        this.chartModules.forEach(entry => {
+            entry.service.getData()
                 .then(data => {
                     if (!data || (Array.isArray(data) && !data.length)) {
-                        console.warn(`[Dashboard] Tidak ada data: ${cfg.key}`)
+                        console.warn(`[Dashboard] Tidak ada data: ${entry.key}`)
                         return
                     }
-                    this[cfg.key] = data
-                    cfg.module.render(data, cfg.state)
-                    cfg.module.initFilters(cfg.state, () => cfg.module.render(this[cfg.key], cfg.state))
+                    entry.data = data
+                    entry.module.render(data, entry.state)
+                    entry.module.initFilters(entry.state, () => entry.module.render(entry.data, entry.state))
                 })
-                .catch(err => console.warn(`[Dashboard] Gagal load ${cfg.key}:`, err))
+                .catch(err => console.warn(`[Dashboard] Gagal load ${entry.key}:`, err))
         })
 
-        this._initStatsSwap()
-        this._initThemeRerender()
-        // Saat load awal mode all — stats semua tersembunyi
+        document.addEventListener('sectionChange', (e) => this._showStatsForSection(e.detail.section))
+        onThemeChange(() => this._rerenderAll())
         this._showStatsForSection('all')
     }
 
-    _initThemeRerender() {
-        // Re-render semua chart aktif saat tema light/dark berubah
-        onThemeChange(() => {
-            // BPP
-            this.bppModule.render(this.state.bpp)
+    _rerenderAll() {
+        this.bppModule.render(this.state.bpp)
 
-            // Module-module dengan data
-            const rerenderMap = [
-                { key: 'pendapatanData', module: this.pendapatanModule, state: this.state.pendapatan },
-                { key: 'golTarifData',   module: this.golTarifModule,   state: this.state.golTarif   },
-                { key: 'rpkwhData',      module: this.rpkwhModule,      state: this.state.rpkwh      },
-                { key: 'pelangganData',  module: this.pelangganModule,  state: this.state.pelanggan  },
-                { key: 'kvaData',        module: this.kvaModule,        state: this.state.kva        },
-                { key: 'babinData',      module: this.babinModule,      state: this.state.babin      },
-                { key: 'jamNyalaData',   module: this.jamNyalaModule,   state: this.state.jamNyala   },
-                { key: 'lossesData',     module: this.lossesModule,     state: this.state.losses     },
-                { key: 'tunggakanData',  module: this.tunggakanModule,  state: this.state.tunggakan  },
-                { key: 'p2tlData',       module: this.p2tlModule,       state: this.state.p2tl       },
-            ]
-
-            rerenderMap.forEach(({ key, module, state }) => {
-                const data = this[key]
-                if (data) {
-                    try { module.render(data, state) } catch (e) { /* modul mungkin belum siap */ }
-                }
-            })
-
-            // Penjualan — pakai state internal module
-            if (this.penjualanModule.data) {
-                try { this.penjualanModule.render(this.state.penjualan) } catch (e) { /**/ }
-            }
+        this.chartModules.forEach(entry => {
+            if (!entry.data) return
+            try { entry.module.render(entry.data, entry.state) } catch {}
         })
-    }
 
-    _initStatsSwap() {
-        // Listen sectionChange dari sidebar.js — event dispatch SETELAH all-mode dihapus dari DOM
-        document.addEventListener('sectionChange', (e) => {
-            console.log('[Stats] sectionChange received:', e.detail.section, '| body.all-mode:', document.body.classList.contains('all-mode'))
-            this._showStatsForSection(e.detail.section)
-        })
+        if (this.penjualanModule.data) {
+            try { this.penjualanModule.render(this.state.penjualan) } catch {}
+        }
     }
 
     _showStatsForSection(section) {
-        console.log('[Stats] _showStatsForSection:', section)
-
-        // Sembunyikan semua stat cards
         document.querySelectorAll('[data-stat-section]').forEach(el => {
             el.style.display = 'none'
         })
-        console.log('[Stats] cards hidden, all-mode on body:', document.body.classList.contains('all-mode'))
 
-        if (section === 'all') {
-            console.log('[Stats] mode all — stats hidden')
+        if (section === 'all') return
+        if (!STAT_SECTIONS.has(section)) {
+            console.warn('[Stats] unknown section:', section)
             return
         }
 
-        const statsKeyMap = {
-            bpp:       'bpp',
-            losses:    'losses',
-            penjualan: 'penjualan',
-            babin:     'babin',
-            jamnyala:  'jamnyala',
-            goltarif:  'goltarif',
-            pendapatan:'pendapatan',
-            rpkwh:     'rpkwh',
-            pelanggan: 'pelanggan',
-            kva:       'kva',
-            tunggakan: 'tunggakan',
-            p2tl:      'p2tl',
-        }
-        const statsSection = statsKeyMap[section]
-        if (!statsSection) {
-            console.warn('[Stats] no statsSection for:', section)
-            return
-        }
-
-        // Tampilkan card untuk section ini
-        const cards = document.querySelectorAll('[data-stat-section="' + statsSection + '"]')
-        console.log('[Stats] showing', cards.length, 'cards for section:', statsSection)
-        cards.forEach(el => {
+        document.querySelectorAll(`[data-stat-section="${section}"]`).forEach(el => {
             el.style.display = 'block'
-            console.log('[Stats] card shown:', el.id || el.className)
         })
 
-        // Fetch & render stats
-        const year  = parseInt(this.state.global.year) || new Date().getFullYear()
+        const year  = parseInt(this.state.global.year) || CURRENT_YEAR
         const month = new Date().getMonth() + 1
-        console.log('[Stats] calling initStats(', statsSection, ', { year:', year, ', month:', month, '})')
-        initStats(statsSection, { year, month })
+        initStats(section, { year, month })
     }
 
     _initClock() {
@@ -277,92 +257,46 @@ class Dashboard {
             this.state.global.month    = month
             this.state.bpp.month       = month
             this.state.penjualan.month = month
-            this.state.p2tl.bulan      = month
-            this.state.losses.bulan    = month
-            this.state.tunggakan.bulan = month
-            this.state.babin.bulan     = month
-            this.state.jamNyala.bulan  = month
-            this.state.rpkwh.bulan     = month
-            this.state.kva.bulan       = month === 'all' ? 11 : parseInt(month)
-            this.state.pelanggan.bulan = month === 'all' ? 11 : parseInt(month)
-            this.state.pendapatan.bulan = month
-            this.state.golTarif.bulanRealisasi = month
 
-            // Sync ke select DOM masing-masing modul
-            this._syncSelectValue('filterBulanBpp',       month)
+            this._syncSelectValue('filterBulanBpp', month)
             this._syncSelectValue('filterBulanPenjualan', month)
-            this._syncSelectValue('filterBulanP2tl',      month)
-            this._syncSelectValue('filterBulanLosses',    month)
-            this._syncSelectValue('filterBulanTunggakan', month)
-            this._syncSelectValue('filterBulanBabin',     month)
-            this._syncSelectValue('filterBulanJamNyala',  month)
-            this._syncSelectValue('filterBulanRpkwh',     month)
-            this._syncSelectValue('filterBulanKva',       month)
-            this._syncSelectValue('filterBulanPelanggan', month)
-            this._syncSelectValue('filterBulanPendapatan', month)
-            this._syncSelectValue('filterBulanRealisasiGol', month)
 
             this.bppModule.render(this.state.bpp)
             this.penjualanModule.render(this.state.penjualan)
-            if (this.p2tlData)       this.p2tlModule.render(this.p2tlData, this.state.p2tl)
-            if (this.lossesData)     this.lossesModule.render(this.lossesData, this.state.losses)
-            if (this.tunggakanData)  this.tunggakanModule.render(this.tunggakanData, this.state.tunggakan)
-            if (this.babinData)      this.babinModule.render(this.babinData, this.state.babin)
-            if (this.jamNyalaData)   this.jamNyalaModule.render(this.jamNyalaData, this.state.jamNyala)
-            if (this.rpkwhData)      this.rpkwhModule.render(this.rpkwhData, this.state.rpkwh)
-            if (this.kvaData)        this.kvaModule.render(this.kvaData, this.state.kva)
-            if (this.pelangganData)  this.pelangganModule.render(this.pelangganData, this.state.pelanggan)
-            if (this.pendapatanData) this.pendapatanModule.render(this.pendapatanData, this.state.pendapatan)
-            if (this.golTarifData)   this.golTarifModule.render(this.golTarifData, this.state.golTarif)
+
+            this.chartModules.forEach(entry => {
+                entry.state[entry.monthKey] = entry.numericMonth
+                    ? (month === 'all' ? 11 : parseInt(month))
+                    : month
+                this._syncSelectValue(entry.monthSelectId, month)
+                if (entry.data) entry.module.render(entry.data, entry.state)
+            })
         })
 
         document.getElementById('filterYear')?.addEventListener('change', async e => {
             const year = parseInt(e.target.value)
             this.state.global.year = String(year)
+            this.state.bpp.year    = year
 
-            // Update state semua modul
-            this.state.bpp.year         = year
-            this.state.babin.tahun      = year
-            this.state.jamNyala.tahun   = year
-            this.state.losses.tahun     = year
-            this.state.tunggakan.tahun  = year
-            this.state.p2tl.tahun       = year
-
-            // Sync ke select DOM
-            this._syncSelectValue('filterTahunBabin',   String(year))
-            this._syncSelectValue('muatTahunJamNyala',  String(year))
-
-            // Re-fetch semua modul yang tahunnya berpengaruh
             await this.bppModule.load(year)
             this.bppModule.render(this.state.bpp)
             this.penjualanModule.render(this.state.penjualan)
 
-            const reloads = [
-                { key: 'jamNyalaData',  fetcher: () => this.jamNyalaService.getData(year),  module: this.jamNyalaModule,  state: this.state.jamNyala },
-                { key: 'lossesData',    fetcher: () => this.lossesService.getData(year),    module: this.lossesModule,    state: this.state.losses },
-                { key: 'tunggakanData', fetcher: () => this.tunggakanService.getData(year), module: this.tunggakanModule, state: this.state.tunggakan },
-                { key: 'p2tlData',      fetcher: () => this.p2tlService.getData(year),      module: this.p2tlModule,      state: this.state.p2tl },
-                { key: 'babinData',     fetcher: () => this.babinService.getData(year),     module: this.babinModule,     state: this.state.babin },
-                { key: 'pelangganData', fetcher: () => this.pelangganService.getData(year), module: this.pelangganModule, state: this.state.pelanggan },
-                { key: 'kvaData',       fetcher: () => this.kvaService.getData(year),       module: this.kvaModule,       state: this.state.kva },
-                { key: 'rpkwhData',     fetcher: () => this.rpkwhService.getData(year),     module: this.rpkwhModule,     state: this.state.rpkwh },
-                { key: 'pendapatanData',fetcher: () => this.pendapatanService.getData(year),module: this.pendapatanModule,state: this.state.pendapatan },
-                { key: 'golTarifData',  fetcher: () => this.golTarifService.getData(year),  module: this.golTarifModule,  state: this.state.golTarif },
-            ]
+            this.chartModules.forEach(entry => {
+                if (entry.yearKey) entry.state[entry.yearKey] = year
+                if (entry.yearSelectId) this._syncSelectValue(entry.yearSelectId, String(year))
 
-            reloads.forEach(cfg => {
-                cfg.fetcher()
+                entry.service.getData(year)
                     .then(data => {
                         if (!data) return
-                        this[cfg.key] = data
-                        cfg.module.render(data, cfg.state)
+                        entry.data = data
+                        entry.module.render(data, entry.state)
                     })
-                    .catch(err => console.warn('[Dashboard] Gagal reload ' + cfg.key + ':', err))
+                    .catch(err => console.warn(`[Dashboard] Gagal reload ${entry.key}:`, err))
             })
         })
     }
 
-    /** Sync nilai select DOM tanpa trigger event */
     _syncSelectValue(id, value) {
         const el = document.getElementById(id)
         if (el) el.value = value

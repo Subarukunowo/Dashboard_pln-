@@ -1,28 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap');
-
 /* ─── Reset ──────────────────────────────────────────────── */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
 /* ─── Tokens ─────────────────────────────────────────────── */
 :root {
-    --bg:          #0c0b09;
-    --surface:     #131210;
-    --border:      #1f1e1a;
-    --border-mid:  #2a2824;
-    --text:        #e8e4dc;
-    --text-muted:  #6b6760;
-    --text-dim:    #3d3b37;
-    --amber:       #d4860a;
-    --amber-soft:  #f0a830;
-    --amber-glow:  rgba(212, 134, 10, 0.12);
-    --amber-line:  rgba(212, 134, 10, 0.22);
-    --green-soft:  rgba(52, 168, 83, 0.08);
+    --bg:          #09090b;
+    --surface:     #111114;
+    --border:      rgba(255, 255, 255, 0.08);
+    --border-mid:  rgba(255, 255, 255, 0.14);
+    --text:        #fafafa;
+    --text-muted:  #a1a1aa;
+    --text-dim:    #a1a1aa;
+    --amber:       #f59e0b;
+    --amber-soft:  #fbbf24;
+    --amber-glow:  rgba(245, 158, 11, 0.14);
+    --amber-line:  rgba(245, 158, 11, 0.28);
+    --green-soft:  rgba(16, 185, 129, 0.08);
 }
 
 /* ─── Base ───────────────────────────────────────────────── */
 html, body {
     height: 100%;
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     background: var(--bg);
     color: var(--text);
     -webkit-font-smoothing: antialiased;
@@ -138,11 +136,11 @@ body::after {
 }
 
 .left-content h2 {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(2rem, 3.2vw, 2.6rem);
-    font-weight: 400;
-    line-height: 1.18;
-    letter-spacing: -0.5px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: clamp(1.9rem, 3.1vw, 2.45rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
     color: var(--text);
     margin-bottom: 18px;
 }
@@ -176,10 +174,12 @@ body::after {
 .stat:last-child { border-right: none; }
 
 .stat-val {
-    font-family: 'DM Serif Display', serif;
-    font-size: 1.35rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 1.3rem;
     color: var(--amber-soft);
-    letter-spacing: -0.5px;
+    letter-spacing: -0.03em;
     line-height: 1;
 }
 
@@ -203,10 +203,10 @@ body::after {
 }
 
 .right-panel h3 {
-    font-family: 'DM Serif Display', serif;
-    font-size: 1.6rem;
-    font-weight: 400;
-    letter-spacing: -0.3px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     color: var(--text);
     margin-bottom: 4px;
 }
@@ -252,9 +252,9 @@ body::after {
     color: #1a1a1a;
     border: none;
     border-radius: 3px;
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     font-size: 0.86rem;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     text-decoration: none;
     transition: background 0.15s, box-shadow 0.15s, transform 0.12s;

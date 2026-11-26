@@ -33,14 +33,14 @@ const fmt = {
     kvaDiff: v => (v >= 0 ? '+' : '') + Number(Math.round(Math.abs(v))).toLocaleString('id-ID') + ' kVA',
 }
 
-// ── Colors ────────────────────────────────────────────────────────────────────
+// ── Colors (Shadcn Semantic Tokens) ───────────────────────────────────────────
 const color = {
-    green  : 'var(--accent-green, #00ff88)',
-    red    : '#f44336',
-    orange : '#ff9800',
-    muted  : '#555',
-    sub    : '#aaa',
-    white  : 'var(--text-primary, #fff)',
+    green  : 'var(--success, #10b981)',
+    red    : 'var(--destructive, #ef4444)',
+    orange : 'var(--primary, #f59e0b)',
+    muted  : 'var(--muted-foreground, #a1a1aa)',
+    sub    : 'var(--muted-foreground, #a1a1aa)',
+    white  : 'var(--foreground, #fafafa)',
 }
 
 // ── DOM helpers ───────────────────────────────────────────────────────────────
@@ -54,8 +54,8 @@ function setText(id, text) {
     if (!el) { console.warn('[Stats] DOM element not found:', id); return }
     el.textContent = text
 }
-function setLoading(ids) { ids.forEach(id => setHTML(id, '<span style="color:#555;font-size:0.8rem;">Memuat...</span>')) }
-function setError(ids)   { ids.forEach(id => setHTML(id, '<span style="color:#f44336;font-size:0.75rem;">—</span>')) }
+function setLoading(ids) { ids.forEach(id => setHTML(id, '<span style="color:var(--muted-foreground);font-size:0.8rem;">Memuat...</span>')) }
+function setError(ids)   { ids.forEach(id => setHTML(id, '<span style="color:var(--destructive);font-size:0.75rem;">—</span>')) }
 
 // ── MoM helper ────────────────────────────────────────────────────────────────
 /**
@@ -70,7 +70,7 @@ function momHTML(selisih, pct, fmtFn, positifBagus = true, bulan) {
     const c      = selisih === 0 ? color.muted : (good ? color.green : color.red)
     const icon   = selisih > 0 ? '▲' : selisih < 0 ? '▼' : '–'
     const pctStr = pct !== null && pct !== undefined
-        ? ` <span style="font-size:0.72rem;color:${color.sub};">(${pct >= 0 ? '+' : ''}${Number.parseFloat(pct).toFixed(1)}%)</span>`
+        ? ` <span style="font-size:0.75rem;font-weight:500;color:${color.sub};">(${pct >= 0 ? '+' : ''}${Number.parseFloat(pct).toFixed(1)}%)</span>`
         : ''
     return `<span style="color:${c};">${icon} ${fmtFn(selisih)}</span>${pctStr}`
 }
@@ -81,12 +81,12 @@ function setFallbackBadge(isFallback, periodLabel) {
     if (!badge) {
         badge = document.createElement('div')
         badge.id = 'statsFallbackBadge'
-        badge.style.cssText = 'grid-column:1/-1;font-size:0.68rem;padding:4px 10px;border-radius:6px;background:rgba(255,152,0,0.1);border:1px solid rgba(255,152,0,0.25);color:#ff9800;display:none;'
+        badge.style.cssText = 'grid-column:1/-1;font-size:0.75rem;padding:8px 12px;border-radius:8px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.28);color:var(--primary);display:none;'
         const container = document.getElementById('statsContainer')
         if (container) container.prepend(badge)
     }
     if (isFallback && periodLabel) {
-        badge.textContent = '⚠ Menampilkan ' + periodLabel + ' (data tahun ini belum tersedia)'
+        badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation" aria-hidden="true" style="margin-right:6px;"></i>Menampilkan ${periodLabel} (data tahun ini belum tersedia)`
         badge.style.display = 'block'
     } else {
         badge.style.display = 'none'

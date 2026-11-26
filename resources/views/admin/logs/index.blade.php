@@ -3,7 +3,12 @@
 @section('title', 'Activity Log')
 
 @section('content_header')
-    <h1>Activity Log</h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Activity Log</h1>
+            <p class="text-sm text-slate-500 mb-0">Audit riwayat autentikasi, persetujuan perangkat, dan perubahan data.</p>
+        </div>
+    </div>
 @stop
 
 @section('content')
@@ -47,4 +52,8 @@
     </div>
     <div class="card-footer">{{ $logs->links() }}</div>
 </div>
+@stop
+
+@section('js')
+    @include('admin.partials.alerts')
 @stop
