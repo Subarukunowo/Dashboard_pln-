@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title'    => 'Average Customer Burning Hours Realization',
+    'title' => 'Average Customer Burning Hours Realization',
     'bar_title' => 'Burning Hours per Month',
 
     'filter' => [
@@ -9,7 +9,7 @@ return [
     ],
 
     'table' => [
-        'bulan'     => 'Month',
+        'bulan' => 'Month',
         'jam_nyala' => 'Burning Hours',
     ],
 ];

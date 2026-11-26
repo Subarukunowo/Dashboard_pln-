@@ -14,19 +14,19 @@ return [
     |
     */
     'google' => [
-    'client_id'     => env('GOOGLE_CLIENT_ID'),
-    'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-    'redirect'      => env('GOOGLE_REDIRECT_URI'),
-],
-'gas' => [
-    'data_url' => env('GAS_DATA_URL'),
-    'historis_url' => env('DATA_HISTORIS_URL'),
-],
-'pln' => ['api_timeout' => env('PLN_API_TIMEOUT', 60)],
-'proxy' => [
-    'rate_limit' => env('PROXY_RATE_LIMIT', 60),
-    'cache_minutes' => env('PROXY_CACHE_MINUTES', 5),
-],
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+    'gas' => [
+        'data_url' => env('GAS_DATA_URL'),
+        'historis_url' => env('DATA_HISTORIS_URL'),
+    ],
+    'pln' => ['api_timeout' => env('PLN_API_TIMEOUT', 60)],
+    'proxy' => [
+        'rate_limit' => env('PROXY_RATE_LIMIT', 60),
+        'cache_minutes' => env('PROXY_CACHE_MINUTES', 5),
+    ],
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
