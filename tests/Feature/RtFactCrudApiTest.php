@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\RtFactPelanggan;
-use App\Models\RtFactTunggakan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -27,7 +26,8 @@ class RtFactCrudApiTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
-    private int  $tahun;
+
+    private int $tahun;
 
     protected function setUp(): void
     {
@@ -45,15 +45,15 @@ class RtFactCrudApiTest extends TestCase
     public function test_store_pelanggan_creates_record(): void
     {
         $payload = [
-            'tahun'             => $this->tahun,
-            'bulan'             => 4,
-            'tipe'              => 'realisasi',
+            'tahun' => $this->tahun,
+            'bulan' => 4,
+            'tipe' => 'realisasi',
             'sub_golongan_kode' => 'JUMLAH',
-            'golongan_kode'     => 'TOTAL',
-            'nilai_pelanggan'   => 500_000,
-            'is_triwulan'       => false,
-            'is_akumulasi'      => false,
-            'sumber'            => 'manual',
+            'golongan_kode' => 'TOTAL',
+            'nilai_pelanggan' => 500_000,
+            'is_triwulan' => false,
+            'is_akumulasi' => false,
+            'sumber' => 'manual',
         ];
 
         $res = $this->postJson('/api/v1/fact/pelanggan', $payload);
@@ -63,8 +63,8 @@ class RtFactCrudApiTest extends TestCase
             ->assertJsonPath('data.nilai_pelanggan', 500_000); // ← tanpa .0
 
         $this->assertDatabaseHas('rt_fact_pelanggan', [
-            'tahun'             => $this->tahun,
-            'bulan'             => 4,
+            'tahun' => $this->tahun,
+            'bulan' => 4,
             'sub_golongan_kode' => 'JUMLAH',
         ]);
     }
@@ -178,7 +178,7 @@ class RtFactCrudApiTest extends TestCase
             ->assertJsonPath('data.nilai_pelanggan', 999); // ← tanpa .0
 
         $this->assertDatabaseHas('rt_fact_pelanggan', [
-            'id'              => $record->id,
+            'id' => $record->id,
             'nilai_pelanggan' => 999.0,
         ]);
     }

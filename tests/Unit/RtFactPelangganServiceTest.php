@@ -3,7 +3,6 @@
 namespace Tests\Unit;
 
 use App\Models\RtFactPelanggan;
-use App\Repositories\RtFactPelangganRepository;
 use App\Services\RtFactPelangganService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -19,13 +18,14 @@ class RtFactPelangganServiceTest extends TestCase
     use RefreshDatabase;
 
     private RtFactPelangganService $service;
+
     private int $tahun;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->service = app(RtFactPelangganService::class);
-        $this->tahun   = now()->year;
+        $this->tahun = now()->year;
     }
 
     // ── getChartData ─────────────────────────────────────────────────────────
@@ -36,14 +36,14 @@ class RtFactPelangganServiceTest extends TestCase
         $result = $this->service->getChartData($this->tahun);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('tarif',            $result);
-        $this->assertArrayHasKey('golongan',         $result);
-        $this->assertArrayHasKey('rencanaData',      $result);
-        $this->assertArrayHasKey('realisasiData',    $result);
-        $this->assertArrayHasKey('targetGolAkum',    $result);
+        $this->assertArrayHasKey('tarif', $result);
+        $this->assertArrayHasKey('golongan', $result);
+        $this->assertArrayHasKey('rencanaData', $result);
+        $this->assertArrayHasKey('realisasiData', $result);
+        $this->assertArrayHasKey('targetGolAkum', $result);
         $this->assertArrayHasKey('realisasiGolAkum', $result);
-        $this->assertArrayHasKey('rkapData',         $result);
-        $this->assertArrayHasKey('tahun_efektif',    $result);
+        $this->assertArrayHasKey('rkapData', $result);
+        $this->assertArrayHasKey('tahun_efektif', $result);
     }
 
     /** getChartData fallback ke tahun lalu jika data tahun ini kosong */
@@ -53,15 +53,15 @@ class RtFactPelangganServiceTest extends TestCase
 
         // Insert data di tahun lalu saja
         RtFactPelanggan::create([
-            'tahun'             => $tahunLalu,
-            'bulan'             => 3,
-            'tipe'              => 'realisasi',
+            'tahun' => $tahunLalu,
+            'bulan' => 3,
+            'tipe' => 'realisasi',
             'sub_golongan_kode' => 'JUMLAH',
-            'golongan_kode'     => 'TOTAL',
-            'nilai_pelanggan'   => 1_000.0,
-            'is_triwulan'       => false,
-            'is_akumulasi'      => false,
-            'sumber'            => 'manual',
+            'golongan_kode' => 'TOTAL',
+            'nilai_pelanggan' => 1_000.0,
+            'is_triwulan' => false,
+            'is_akumulasi' => false,
+            'sumber' => 'manual',
         ]);
 
         $result = $this->service->getChartData($this->tahun);
@@ -74,19 +74,19 @@ class RtFactPelangganServiceTest extends TestCase
     public function test_rencana_data_has_12_months_per_tarif(): void
     {
         RtFactPelanggan::create([
-            'tahun'             => $this->tahun,
-            'bulan'             => 1,
-            'tipe'              => 'target',
+            'tahun' => $this->tahun,
+            'bulan' => 1,
+            'tipe' => 'target',
             'sub_golongan_kode' => 'JUMLAH',
-            'golongan_kode'     => 'TOTAL',
-            'nilai_pelanggan'   => 500.0,
-            'is_triwulan'       => false,
-            'is_akumulasi'      => false,
-            'sumber'            => 'manual',
+            'golongan_kode' => 'TOTAL',
+            'nilai_pelanggan' => 500.0,
+            'is_triwulan' => false,
+            'is_akumulasi' => false,
+            'sumber' => 'manual',
         ]);
 
-        $result     = $this->service->getChartData($this->tahun);
-        $rencana    = $result['rencanaData'];
+        $result = $this->service->getChartData($this->tahun);
+        $rencana = $result['rencanaData'];
 
         $this->assertArrayHasKey('JUMLAH', $rencana);
         $this->assertCount(12, $rencana['JUMLAH']);
@@ -97,18 +97,18 @@ class RtFactPelangganServiceTest extends TestCase
     {
         // Masukkan data bulan April (index 3)
         RtFactPelanggan::create([
-            'tahun'             => $this->tahun,
-            'bulan'             => 4, // April
-            'tipe'              => 'realisasi',
+            'tahun' => $this->tahun,
+            'bulan' => 4, // April
+            'tipe' => 'realisasi',
             'sub_golongan_kode' => 'JUMLAH',
-            'golongan_kode'     => 'TOTAL',
-            'nilai_pelanggan'   => 12_345.0,
-            'is_triwulan'       => false,
-            'is_akumulasi'      => false,
-            'sumber'            => 'manual',
+            'golongan_kode' => 'TOTAL',
+            'nilai_pelanggan' => 12_345.0,
+            'is_triwulan' => false,
+            'is_akumulasi' => false,
+            'sumber' => 'manual',
         ]);
 
-        $result    = $this->service->getChartData($this->tahun);
+        $result = $this->service->getChartData($this->tahun);
         $realisasi = $result['realisasiData']['JUMLAH'] ?? null;
 
         $this->assertNotNull($realisasi, 'realisasiData[JUMLAH] harus ada');
@@ -119,7 +119,7 @@ class RtFactPelangganServiceTest extends TestCase
     /** golongan berisi 6 entri (S,R,B,I,P,M) */
     public function test_golongan_contains_six_entries(): void
     {
-        $result   = $this->service->getChartData($this->tahun);
+        $result = $this->service->getChartData($this->tahun);
         $golongan = $result['golongan'];
 
         $this->assertCount(6, $golongan);
@@ -131,7 +131,7 @@ class RtFactPelangganServiceTest extends TestCase
     public function test_rkap_data_contains_seven_entries(): void
     {
         $result = $this->service->getChartData($this->tahun);
-        $rkap   = $result['rkapData'];
+        $rkap = $result['rkapData'];
 
         $this->assertCount(7, $rkap);
 
@@ -145,15 +145,15 @@ class RtFactPelangganServiceTest extends TestCase
     public function test_create_menyimpan_ke_database(): void
     {
         $data = [
-            'tahun'             => $this->tahun,
-            'bulan'             => 7,
-            'tipe'              => 'target',
+            'tahun' => $this->tahun,
+            'bulan' => 7,
+            'tipe' => 'target',
             'sub_golongan_kode' => 'JUMLAH',
-            'golongan_kode'     => 'TOTAL',
-            'nilai_pelanggan'   => 250.0,
-            'is_triwulan'       => false,
-            'is_akumulasi'      => false,
-            'sumber'            => 'manual',
+            'golongan_kode' => 'TOTAL',
+            'nilai_pelanggan' => 250.0,
+            'is_triwulan' => false,
+            'is_akumulasi' => false,
+            'sumber' => 'manual',
         ];
 
         $record = $this->service->create($data);
@@ -169,22 +169,22 @@ class RtFactPelangganServiceTest extends TestCase
     public function test_update_mengubah_nilai_pelanggan(): void
     {
         $record = RtFactPelanggan::create([
-            'tahun'             => $this->tahun,
-            'bulan'             => 9,
-            'tipe'              => 'realisasi',
+            'tahun' => $this->tahun,
+            'bulan' => 9,
+            'tipe' => 'realisasi',
             'sub_golongan_kode' => 'JUMLAH',
-            'golongan_kode'     => 'TOTAL',
-            'nilai_pelanggan'   => 100.0,
-            'is_triwulan'       => false,
-            'is_akumulasi'      => false,
-            'sumber'            => 'manual',
+            'golongan_kode' => 'TOTAL',
+            'nilai_pelanggan' => 100.0,
+            'is_triwulan' => false,
+            'is_akumulasi' => false,
+            'sumber' => 'manual',
         ]);
 
         $updated = $this->service->update($record->id, ['nilai_pelanggan' => 888.0]);
 
         $this->assertEquals(888.0, $updated->nilai_pelanggan);
         $this->assertDatabaseHas('rt_fact_pelanggan', [
-            'id'              => $record->id,
+            'id' => $record->id,
             'nilai_pelanggan' => 888.0,
         ]);
     }
@@ -193,15 +193,15 @@ class RtFactPelangganServiceTest extends TestCase
     public function test_delete_menghapus_record(): void
     {
         $record = RtFactPelanggan::create([
-            'tahun'             => $this->tahun,
-            'bulan'             => 10,
-            'tipe'              => 'target',
+            'tahun' => $this->tahun,
+            'bulan' => 10,
+            'tipe' => 'target',
             'sub_golongan_kode' => 'JUMLAH',
-            'golongan_kode'     => 'TOTAL',
-            'nilai_pelanggan'   => 50.0,
-            'is_triwulan'       => false,
-            'is_akumulasi'      => false,
-            'sumber'            => 'manual',
+            'golongan_kode' => 'TOTAL',
+            'nilai_pelanggan' => 50.0,
+            'is_triwulan' => false,
+            'is_akumulasi' => false,
+            'sumber' => 'manual',
         ]);
 
         $this->service->delete($record->id);

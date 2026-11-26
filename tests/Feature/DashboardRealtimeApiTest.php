@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\RtFactPelanggan;
 use App\Models\RtFactTunggakan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -61,15 +62,15 @@ class DashboardRealtimeApiTest extends TestCase
     {
         // Insert realisasi JUMLAH bulan Januari
         RtFactPelanggan::create([
-            'tahun'             => $this->tahun,
-            'bulan'             => 1,
-            'tipe'              => 'realisasi',
+            'tahun' => $this->tahun,
+            'bulan' => 1,
+            'tipe' => 'realisasi',
             'sub_golongan_kode' => 'JUMLAH',
-            'golongan_kode'     => 'TOTAL',
-            'nilai_pelanggan'   => 12345.0,
-            'is_triwulan'       => false,
-            'is_akumulasi'      => false,
-            'sumber'            => 'manual',
+            'golongan_kode' => 'TOTAL',
+            'nilai_pelanggan' => 12345.0,
+            'is_triwulan' => false,
+            'is_akumulasi' => false,
+            'sumber' => 'manual',
         ]);
 
         $res = $this->getJson("/api/chart/pelanggan?tahun={$this->tahun}");
@@ -78,7 +79,7 @@ class DashboardRealtimeApiTest extends TestCase
             ->assertJsonPath('data.tahun_efektif', $this->tahun);
 
         // Pastikan tarif JUMLAH tersedia
-        $data  = $res->json('data');
+        $data = $res->json('data');
         $tarif = $data['tarif'] ?? [];
         $this->assertContains('JUMLAH', $tarif);
     }
@@ -89,15 +90,15 @@ class DashboardRealtimeApiTest extends TestCase
         $tahunLalu = $this->tahun - 1;
 
         RtFactPelanggan::create([
-            'tahun'             => $tahunLalu,
-            'bulan'             => 6,
-            'tipe'              => 'realisasi',
+            'tahun' => $tahunLalu,
+            'bulan' => 6,
+            'tipe' => 'realisasi',
             'sub_golongan_kode' => 'JUMLAH',
-            'golongan_kode'     => 'TOTAL',
-            'nilai_pelanggan'   => 9999.0,
-            'is_triwulan'       => false,
-            'is_akumulasi'      => false,
-            'sumber'            => 'manual',
+            'golongan_kode' => 'TOTAL',
+            'nilai_pelanggan' => 9999.0,
+            'is_triwulan' => false,
+            'is_akumulasi' => false,
+            'sumber' => 'manual',
         ]);
 
         // Tidak ada data tahun ini → harus fallback ke tahun lalu
@@ -129,16 +130,17 @@ class DashboardRealtimeApiTest extends TestCase
     public function test_chart_tunggakan_returns_inserted_row(): void
     {
         RtFactTunggakan::create([
-            'tahun'               => $this->tahun,
-            'bulan'               => 3,
-            'pal_berjalan'        => 100.0,
-            'pal_tunggakan'       => 2.5,
-            'ts_berjalan'         => 50.0,
-            'ts_tunggakan'        => 1.0,
-            'jumlah_tunggakan'    => 3.5,
-            'pendapatan'          => 1_000_000.0,
-            'ratio_tunggakan_pct' => 0.0035,
-            'sumber'              => 'manual',
+            'tahun' => $this->tahun,
+            'bulan' => 3,
+            'tipe' => 'realisasi',
+            'pal_berjalan' => 100.0,
+            'pal_tunggakan' => 2.5,
+            'ts_berjalan' => 50.0,
+            'ts_tunggakan' => 1.0,
+            'jumlah_tunggakan' => 3.5,
+            'pendapatan' => 1_000_000.0,
+            'ratio_pct' => 0.0035,
+            'sumber' => 'manual',
         ]);
 
         $res = $this->getJson("/api/chart/tunggakan?tahun={$this->tahun}");
@@ -158,16 +160,17 @@ class DashboardRealtimeApiTest extends TestCase
     public function test_chart_tunggakan_fallback_ke_tahun_lalu(): void
     {
         RtFactTunggakan::create([
-            'tahun'               => $this->tahun - 1,
-            'bulan'               => 12,
-            'pal_berjalan'        => 50.0,
-            'pal_tunggakan'       => 1.0,
-            'ts_berjalan'         => 20.0,
-            'ts_tunggakan'        => 0.5,
-            'jumlah_tunggakan'    => 1.5,
-            'pendapatan'          => 500_000.0,
-            'ratio_tunggakan_pct' => 0.003,
-            'sumber'              => 'manual',
+            'tahun' => $this->tahun - 1,
+            'bulan' => 12,
+            'tipe' => 'realisasi',
+            'pal_berjalan' => 50.0,
+            'pal_tunggakan' => 1.0,
+            'ts_berjalan' => 20.0,
+            'ts_tunggakan' => 0.5,
+            'jumlah_tunggakan' => 1.5,
+            'pendapatan' => 500_000.0,
+            'ratio_pct' => 0.003,
+            'sumber' => 'manual',
         ]);
 
         $res = $this->getJson("/api/chart/tunggakan?tahun={$this->tahun}");
@@ -180,7 +183,7 @@ class DashboardRealtimeApiTest extends TestCase
     // ── Endpoint-endpoint public lainnya ─────────────────────────────────────
 
     /** Semua chart endpoint harus return 200 OK meskipun data kosong */
-    #[\PHPUnit\Framework\Attributes\DataProvider('chartEndpointProvider')]
+    #[DataProvider('chartEndpointProvider')]
     public function test_chart_endpoints_return_200_when_empty(string $endpoint): void
     {
         $res = $this->getJson("/api/chart/{$endpoint}?tahun={$this->tahun}");
@@ -193,13 +196,13 @@ class DashboardRealtimeApiTest extends TestCase
     {
         return [
             'penjualan' => ['penjualan'],
-            'losses'    => ['losses'],
-            'bpp'       => ['bpp'],
-            'hjr'       => ['hjr'],
+            'losses' => ['losses'],
+            'bpp' => ['bpp'],
+            'hjr' => ['hjr'],
             'jam-nyala' => ['jam-nyala'],
-            'p2tl'      => ['p2tl'],
-            'pendapatan'=> ['pendapatan'],
-            'rpkwh'     => ['rpkwh'],
+            'p2tl' => ['p2tl'],
+            'pendapatan' => ['pendapatan'],
+            'rpkwh' => ['rpkwh'],
         ];
     }
 

@@ -41,16 +41,17 @@ class CleanupDummyDataTest extends TestCase
     public function test_hapus_satu_tunggakan_dummy_by_id(): void
     {
         $dummy = RtFactTunggakan::create([
-            'tahun'               => 9999, // tahun dummy, pasti tidak ada di production
-            'bulan'               => 1,
-            'pal_berjalan'        => 0.0,
-            'pal_tunggakan'       => 0.0,
-            'ts_berjalan'         => 0.0,
-            'ts_tunggakan'        => 0.0,
-            'jumlah_tunggakan'    => 0.0,
-            'pendapatan'          => 0.0,
-            'ratio_tunggakan_pct' => 0.0,
-            'sumber'              => 'manual',
+            'tahun' => 2099, // tahun dummy dalam range valid (2000-2100)
+            'bulan' => 1,
+            'tipe' => 'realisasi',
+            'pal_berjalan' => 0.0,
+            'pal_tunggakan' => 0.0,
+            'ts_berjalan' => 0.0,
+            'ts_tunggakan' => 0.0,
+            'jumlah_tunggakan' => 0.0,
+            'pendapatan' => 0.0,
+            'ratio_pct' => 0.0,
+            'sumber' => 'manual',
         ]);
 
         $this->assertDatabaseHas('rt_fact_tunggakan', ['id' => $dummy->id]);
@@ -67,15 +68,15 @@ class CleanupDummyDataTest extends TestCase
     public function test_hapus_satu_pelanggan_dummy_by_id(): void
     {
         $dummy = RtFactPelanggan::create([
-            'tahun'             => 9999,
-            'bulan'             => 1,
-            'tipe'              => 'realisasi',
+            'tahun' => 9999,
+            'bulan' => 1,
+            'tipe' => 'realisasi',
             'sub_golongan_kode' => 'DUMMY',
-            'golongan_kode'     => 'X',
-            'nilai_pelanggan'   => 0.0,
-            'is_triwulan'       => false,
-            'is_akumulasi'      => false,
-            'sumber'            => 'manual',
+            'golongan_kode' => 'X',
+            'nilai_pelanggan' => 0.0,
+            'is_triwulan' => false,
+            'is_akumulasi' => false,
+            'sumber' => 'manual',
         ]);
 
         $this->assertDatabaseHas('rt_fact_pelanggan', ['id' => $dummy->id]);
@@ -93,21 +94,22 @@ class CleanupDummyDataTest extends TestCase
     /** Hapus semua tunggakan dummy by tahun via destroyByFilter */
     public function test_hapus_bulk_tunggakan_dummy_by_tahun(): void
     {
-        $tahunDummy = 9998;
+        $tahunDummy = 2098;
 
         // Buat 12 record dummy (satu per bulan)
         foreach (range(1, 12) as $bulan) {
             RtFactTunggakan::create([
-                'tahun'               => $tahunDummy,
-                'bulan'               => $bulan,
-                'pal_berjalan'        => 0.0,
-                'pal_tunggakan'       => 0.0,
-                'ts_berjalan'         => 0.0,
-                'ts_tunggakan'        => 0.0,
-                'jumlah_tunggakan'    => 0.0,
-                'pendapatan'          => 0.0,
-                'ratio_tunggakan_pct' => 0.0,
-                'sumber'              => 'manual',
+                'tahun' => $tahunDummy,
+                'bulan' => $bulan,
+                'tipe' => 'realisasi',
+                'pal_berjalan' => 0.0,
+                'pal_tunggakan' => 0.0,
+                'ts_berjalan' => 0.0,
+                'ts_tunggakan' => 0.0,
+                'jumlah_tunggakan' => 0.0,
+                'pendapatan' => 0.0,
+                'ratio_pct' => 0.0,
+                'sumber' => 'manual',
             ]);
         }
 
@@ -126,25 +128,25 @@ class CleanupDummyDataTest extends TestCase
     /** Hapus bulk tunggakan — hanya tahun yang diminta, tidak menyentuh tahun lain */
     public function test_hapus_bulk_tunggakan_tidak_menyentuh_tahun_lain(): void
     {
-        $tahunDummy  = 9997;
-        $tahunLainnya = 9996;
+        $tahunDummy = 2097;
+        $tahunLainnya = 2096;
 
         // Dummy yang akan dihapus
         RtFactTunggakan::create([
-            'tahun' => $tahunDummy, 'bulan' => 6,
+            'tahun' => $tahunDummy, 'bulan' => 6, 'tipe' => 'realisasi',
             'pal_berjalan' => 0.0, 'pal_tunggakan' => 0.0,
             'ts_berjalan' => 0.0, 'ts_tunggakan' => 0.0,
             'jumlah_tunggakan' => 0.0, 'pendapatan' => 0.0,
-            'ratio_tunggakan_pct' => 0.0, 'sumber' => 'manual',
+            'ratio_pct' => 0.0, 'sumber' => 'manual',
         ]);
 
         // Data tahun lain yang tidak boleh terhapus
         $keep = RtFactTunggakan::create([
-            'tahun' => $tahunLainnya, 'bulan' => 6,
+            'tahun' => $tahunLainnya, 'bulan' => 6, 'tipe' => 'realisasi',
             'pal_berjalan' => 0.0, 'pal_tunggakan' => 0.0,
             'ts_berjalan' => 0.0, 'ts_tunggakan' => 0.0,
             'jumlah_tunggakan' => 0.0, 'pendapatan' => 0.0,
-            'ratio_tunggakan_pct' => 0.0, 'sumber' => 'manual',
+            'ratio_pct' => 0.0, 'sumber' => 'manual',
         ]);
 
         $this->deleteJson("/api/rt-fact-tunggakan-by-filter?tahun={$tahunDummy}");
@@ -158,21 +160,21 @@ class CleanupDummyDataTest extends TestCase
     /** Hapus bulk pelanggan dummy by tahun + tipe via destroyByFilter */
     public function test_hapus_bulk_pelanggan_dummy_by_tahun_dan_tipe(): void
     {
-        $tahunDummy = 9995;
+        $tahunDummy = 2095;
 
         // Insert: 3 target + 3 realisasi
         foreach (range(1, 3) as $bulan) {
             foreach (['target', 'realisasi'] as $tipe) {
                 RtFactPelanggan::create([
-                    'tahun'             => $tahunDummy,
-                    'bulan'             => $bulan,
-                    'tipe'              => $tipe,
-                    'sub_golongan_kode' => 'DUMMY-' . $bulan,
-                    'golongan_kode'     => 'X',
-                    'nilai_pelanggan'   => 0.0,
-                    'is_triwulan'       => false,
-                    'is_akumulasi'      => false,
-                    'sumber'            => 'manual',
+                    'tahun' => $tahunDummy,
+                    'bulan' => $bulan,
+                    'tipe' => $tipe,
+                    'sub_golongan_kode' => 'DUMMY-'.$bulan,
+                    'golongan_kode' => 'X',
+                    'nilai_pelanggan' => 0.0,
+                    'is_triwulan' => false,
+                    'is_akumulasi' => false,
+                    'sumber' => 'manual',
                 ]);
             }
         }
@@ -180,7 +182,7 @@ class CleanupDummyDataTest extends TestCase
         $this->assertDatabaseCount('rt_fact_pelanggan', 6);
 
         // Hapus hanya tipe 'target'
-        $res = $this->deleteJson("/api/v1/fact/pelanggan?tahun={$tahunDummy}&tipe=target");
+        $res = $this->deleteJson("/api/v1/fact/pelanggan/filter?tahun={$tahunDummy}&tipe=target");
 
         $res->assertOk()
             ->assertJsonPath('success', true);
@@ -194,24 +196,24 @@ class CleanupDummyDataTest extends TestCase
     /** Hapus 'semua' tipe pelanggan dummy sekaligus */
     public function test_hapus_semua_tipe_pelanggan_dummy(): void
     {
-        $tahunDummy = 9994;
+        $tahunDummy = 2094;
 
         foreach (['target', 'realisasi'] as $tipe) {
             RtFactPelanggan::create([
-                'tahun'             => $tahunDummy,
-                'bulan'             => 1,
-                'tipe'              => $tipe,
+                'tahun' => $tahunDummy,
+                'bulan' => 1,
+                'tipe' => $tipe,
                 'sub_golongan_kode' => 'DUMMY',
-                'golongan_kode'     => 'X',
-                'nilai_pelanggan'   => 0.0,
-                'is_triwulan'       => false,
-                'is_akumulasi'      => false,
-                'sumber'            => 'manual',
+                'golongan_kode' => 'X',
+                'nilai_pelanggan' => 0.0,
+                'is_triwulan' => false,
+                'is_akumulasi' => false,
+                'sumber' => 'manual',
             ]);
         }
 
         // Hapus semua (tanpa filter tipe, atau tipe=semua)
-        $res = $this->deleteJson("/api/v1/fact/pelanggan?tahun={$tahunDummy}");
+        $res = $this->deleteJson("/api/v1/fact/pelanggan/filter?tahun={$tahunDummy}");
 
         $res->assertOk()
             ->assertJsonPath('success', true);
@@ -234,7 +236,7 @@ class CleanupDummyDataTest extends TestCase
     /** Hapus bulk dengan tahun yang tidak ada — deleted = 0, tidak error */
     public function test_hapus_bulk_tahun_tidak_ada_returns_zero(): void
     {
-        $res = $this->deleteJson('/api/rt-fact-tunggakan-by-filter?tahun=1800');
+        $res = $this->deleteJson('/api/rt-fact-tunggakan-by-filter?tahun=2001');
 
         $res->assertOk()
             ->assertJsonPath('data.deleted', 0);

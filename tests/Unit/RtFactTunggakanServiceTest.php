@@ -15,13 +15,14 @@ class RtFactTunggakanServiceTest extends TestCase
     use RefreshDatabase;
 
     private RtFactTunggakanService $service;
+
     private int $tahun;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->service = app(RtFactTunggakanService::class);
-        $this->tahun   = now()->year;
+        $this->tahun = now()->year;
     }
 
     // ── getChartData ─────────────────────────────────────────────────────────
@@ -32,9 +33,9 @@ class RtFactTunggakanServiceTest extends TestCase
         $result = $this->service->getChartData($this->tahun);
 
         $this->assertIsArray($result);
-        $this->assertArrayHasKey('data',          $result);
+        $this->assertArrayHasKey('data', $result);
         $this->assertArrayHasKey('tahun_efektif', $result);
-        $this->assertArrayHasKey('is_fallback',   $result);
+        $this->assertArrayHasKey('is_fallback', $result);
     }
 
     /** getChartData mengembalikan data kosong (array) jika tidak ada records */
@@ -52,16 +53,17 @@ class RtFactTunggakanServiceTest extends TestCase
         $tahunLalu = $this->tahun - 1;
 
         RtFactTunggakan::create([
-            'tahun'               => $tahunLalu,
-            'bulan'               => 12,
-            'pal_berjalan'        => 100.0,
-            'pal_tunggakan'       => 5.0,
-            'ts_berjalan'         => 50.0,
-            'ts_tunggakan'        => 2.0,
-            'jumlah_tunggakan'    => 7.0,
-            'pendapatan'          => 999_000.0,
-            'ratio_tunggakan_pct' => 0.007,
-            'sumber'              => 'manual',
+            'tahun' => $tahunLalu,
+            'bulan' => 12,
+            'tipe' => 'realisasi',
+            'pal_berjalan' => 100.0,
+            'pal_tunggakan' => 5.0,
+            'ts_berjalan' => 50.0,
+            'ts_tunggakan' => 2.0,
+            'jumlah_tunggakan' => 7.0,
+            'pendapatan' => 999_000.0,
+            'ratio_pct' => 0.007,
+            'sumber' => 'manual',
         ]);
 
         $result = $this->service->getChartData($this->tahun);
@@ -75,16 +77,17 @@ class RtFactTunggakanServiceTest extends TestCase
     public function test_get_chart_data_no_fallback_when_data_exists(): void
     {
         RtFactTunggakan::create([
-            'tahun'               => $this->tahun,
-            'bulan'               => 1,
-            'pal_berjalan'        => 100.0,
-            'pal_tunggakan'       => 3.0,
-            'ts_berjalan'         => 40.0,
-            'ts_tunggakan'        => 1.5,
-            'jumlah_tunggakan'    => 4.5,
-            'pendapatan'          => 800_000.0,
-            'ratio_tunggakan_pct' => 0.005625,
-            'sumber'              => 'manual',
+            'tahun' => $this->tahun,
+            'bulan' => 1,
+            'tipe' => 'realisasi',
+            'pal_berjalan' => 100.0,
+            'pal_tunggakan' => 3.0,
+            'ts_berjalan' => 40.0,
+            'ts_tunggakan' => 1.5,
+            'jumlah_tunggakan' => 4.5,
+            'pendapatan' => 800_000.0,
+            'ratio_pct' => 0.005625,
+            'sumber' => 'manual',
         ]);
 
         $result = $this->service->getChartData($this->tahun);
@@ -97,72 +100,75 @@ class RtFactTunggakanServiceTest extends TestCase
     public function test_chart_data_row_has_all_required_frontend_fields(): void
     {
         RtFactTunggakan::create([
-            'tahun'               => $this->tahun,
-            'bulan'               => 6,
-            'pal_berjalan'        => 200.0,
-            'pal_tunggakan'       => 10.0,
-            'ts_berjalan'         => 80.0,
-            'ts_tunggakan'        => 4.0,
-            'jumlah_tunggakan'    => 14.0,
-            'pendapatan'          => 1_500_000.0,
-            'ratio_tunggakan_pct' => 0.0093,
-            'sumber'              => 'manual',
+            'tahun' => $this->tahun,
+            'bulan' => 6,
+            'tipe' => 'realisasi',
+            'pal_berjalan' => 200.0,
+            'pal_tunggakan' => 10.0,
+            'ts_berjalan' => 80.0,
+            'ts_tunggakan' => 4.0,
+            'jumlah_tunggakan' => 14.0,
+            'pendapatan' => 1_500_000.0,
+            'ratio_pct' => 0.0093,
+            'sumber' => 'manual',
         ]);
 
         $result = $this->service->getChartData($this->tahun);
-        $row    = $result['data'][0];
+        $row = $result['data'][0];
 
         // Field yang dipakai frontend
-        $this->assertArrayHasKey('id',              $row);
-        $this->assertArrayHasKey('bulan',           $row);
-        $this->assertArrayHasKey('palBerjalan',     $row);
-        $this->assertArrayHasKey('palTunggakan',    $row);
-        $this->assertArrayHasKey('tsBerjalan',      $row);
-        $this->assertArrayHasKey('tsTunggakan',     $row);
+        $this->assertArrayHasKey('idRealisasi', $row);
+        $this->assertArrayHasKey('idTarget', $row);
+        $this->assertArrayHasKey('bulan', $row);
+        $this->assertArrayHasKey('palBerjalan', $row);
+        $this->assertArrayHasKey('palTunggakan', $row);
+        $this->assertArrayHasKey('tsBerjalan', $row);
+        $this->assertArrayHasKey('tsTunggakan', $row);
         $this->assertArrayHasKey('jumlahTunggakan', $row);
-        $this->assertArrayHasKey('pendapatan',      $row);
-        $this->assertArrayHasKey('ratioTunggakan',  $row);
-        $this->assertArrayHasKey('ratioTarget',     $row);
+        $this->assertArrayHasKey('pendapatan', $row);
+        $this->assertArrayHasKey('ratioTunggakan', $row);
+        $this->assertArrayHasKey('ratioTarget', $row);
     }
 
     /** ratioTunggakan dikonversi dari pct ke desimal (dibagi 100) */
     public function test_ratio_tunggakan_dikonversi_ke_desimal(): void
     {
         RtFactTunggakan::create([
-            'tahun'               => $this->tahun,
-            'bulan'               => 3,
-            'pal_berjalan'        => 0.0,
-            'pal_tunggakan'       => 0.0,
-            'ts_berjalan'         => 0.0,
-            'ts_tunggakan'        => 0.0,
-            'jumlah_tunggakan'    => 0.0,
-            'pendapatan'          => 500_000.0,
-            'ratio_tunggakan_pct' => 0.5, // 0.5% tersimpan di DB
-            'sumber'              => 'manual',
+            'tahun' => $this->tahun,
+            'bulan' => 3,
+            'tipe' => 'realisasi',
+            'pal_berjalan' => 0.0,
+            'pal_tunggakan' => 0.0,
+            'ts_berjalan' => 0.0,
+            'ts_tunggakan' => 0.0,
+            'jumlah_tunggakan' => 0.0,
+            'pendapatan' => 500_000.0,
+            'ratio_pct' => 0.5, // 0.5% tersimpan di DB
+            'sumber' => 'manual',
         ]);
 
         $result = $this->service->getChartData($this->tahun);
-        $row    = $result['data'][0];
+        $row = $result['data'][0];
 
         // 0.5 / 100 = 0.005 di frontend
         $this->assertEquals(0.005, round($row['ratioTunggakan'], 4));
     }
 
-    /** ratioTarget adalah konstanta 0.0001 (0.01%) */
+    /** ratioTarget menggunakan konstanta default 0.0001 (0.01%) */
     public function test_ratio_target_adalah_konstanta(): void
     {
         RtFactTunggakan::create([
-            'tahun' => $this->tahun, 'bulan' => 1,
+            'tahun' => $this->tahun, 'bulan' => 1, 'tipe' => 'realisasi',
             'pal_berjalan' => 0.0, 'pal_tunggakan' => 0.0,
             'ts_berjalan' => 0.0, 'ts_tunggakan' => 0.0,
             'jumlah_tunggakan' => 0.0, 'pendapatan' => 0.0,
-            'ratio_tunggakan_pct' => 0.0, 'sumber' => 'manual',
+            'ratio_pct' => 0.0, 'sumber' => 'manual',
         ]);
 
         $result = $this->service->getChartData($this->tahun);
-        $row    = $result['data'][0];
+        $row = $result['data'][0];
 
-        $this->assertEquals(RtFactTunggakanService::RATIO_TARGET, $row['ratioTarget']);
+        $this->assertEquals(RtFactTunggakanService::DEFAULT_RATIO_TARGET_PCT / 100, $row['ratioTarget']);
     }
 
     /** Data diurutkan by bulan ascending */
@@ -170,11 +176,11 @@ class RtFactTunggakanServiceTest extends TestCase
     {
         foreach ([6, 2, 9] as $bulan) {
             RtFactTunggakan::create([
-                'tahun' => $this->tahun, 'bulan' => $bulan,
+                'tahun' => $this->tahun, 'bulan' => $bulan, 'tipe' => 'realisasi',
                 'pal_berjalan' => 0.0, 'pal_tunggakan' => 0.0,
                 'ts_berjalan' => 0.0, 'ts_tunggakan' => 0.0,
                 'jumlah_tunggakan' => 0.0, 'pendapatan' => 0.0,
-                'ratio_tunggakan_pct' => 0.0, 'sumber' => 'manual',
+                'ratio_pct' => 0.0, 'sumber' => 'manual',
             ]);
         }
 
@@ -191,16 +197,17 @@ class RtFactTunggakanServiceTest extends TestCase
     public function test_create_menyimpan_ke_database(): void
     {
         $record = $this->service->create([
-            'tahun'               => $this->tahun,
-            'bulan'               => 5,
-            'pal_berjalan'        => 100.0,
-            'pal_tunggakan'       => 5.0,
-            'ts_berjalan'         => 60.0,
-            'ts_tunggakan'        => 3.0,
-            'jumlah_tunggakan'    => 8.0,
-            'pendapatan'          => 750_000.0,
-            'ratio_tunggakan_pct' => 0.0107,
-            'sumber'              => 'manual',
+            'tahun' => $this->tahun,
+            'bulan' => 5,
+            'tipe' => 'realisasi',
+            'pal_berjalan' => 100.0,
+            'pal_tunggakan' => 5.0,
+            'ts_berjalan' => 60.0,
+            'ts_tunggakan' => 3.0,
+            'jumlah_tunggakan' => 8.0,
+            'pendapatan' => 750_000.0,
+            'ratio_pct' => 0.0107,
+            'sumber' => 'manual',
         ]);
 
         $this->assertNotNull($record);
@@ -214,16 +221,17 @@ class RtFactTunggakanServiceTest extends TestCase
     public function test_update_mengubah_pendapatan(): void
     {
         $record = RtFactTunggakan::create([
-            'tahun'               => $this->tahun,
-            'bulan'               => 8,
-            'pal_berjalan'        => 0.0,
-            'pal_tunggakan'       => 0.0,
-            'ts_berjalan'         => 0.0,
-            'ts_tunggakan'        => 0.0,
-            'jumlah_tunggakan'    => 0.0,
-            'pendapatan'          => 100_000.0,
-            'ratio_tunggakan_pct' => 0.0,
-            'sumber'              => 'manual',
+            'tahun' => $this->tahun,
+            'bulan' => 8,
+            'tipe' => 'realisasi',
+            'pal_berjalan' => 0.0,
+            'pal_tunggakan' => 0.0,
+            'ts_berjalan' => 0.0,
+            'ts_tunggakan' => 0.0,
+            'jumlah_tunggakan' => 0.0,
+            'pendapatan' => 100_000.0,
+            'ratio_pct' => 0.0,
+            'sumber' => 'manual',
         ]);
 
         $updated = $this->service->update($record->id, ['pendapatan' => 200_000.0]);
@@ -235,16 +243,17 @@ class RtFactTunggakanServiceTest extends TestCase
     public function test_delete_menghapus_record(): void
     {
         $record = RtFactTunggakan::create([
-            'tahun'               => $this->tahun,
-            'bulan'               => 11,
-            'pal_berjalan'        => 0.0,
-            'pal_tunggakan'       => 0.0,
-            'ts_berjalan'         => 0.0,
-            'ts_tunggakan'        => 0.0,
-            'jumlah_tunggakan'    => 0.0,
-            'pendapatan'          => 0.0,
-            'ratio_tunggakan_pct' => 0.0,
-            'sumber'              => 'manual',
+            'tahun' => $this->tahun,
+            'bulan' => 11,
+            'tipe' => 'realisasi',
+            'pal_berjalan' => 0.0,
+            'pal_tunggakan' => 0.0,
+            'ts_berjalan' => 0.0,
+            'ts_tunggakan' => 0.0,
+            'jumlah_tunggakan' => 0.0,
+            'pendapatan' => 0.0,
+            'ratio_pct' => 0.0,
+            'sumber' => 'manual',
         ]);
 
         $this->service->delete($record->id);
